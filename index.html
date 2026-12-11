@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OurNest — Cozy Couple Ecosystem</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#FF8566" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OurNest" />
+  <style>
+    :root {
+      --bg-cream: #FFF7F0;
+      --bg-dot: #F9E6D6;
+      --card-bg: #FFFFFF;
+      --card-border: #F2DEC9;
+      --primary: #FF8566;
+      --primary-shadow: #D95D3E;
+      --pink: #FF6B95;
+      --pink-shadow: #D4426C;
+      --sage: #52B788;
+      --sage-shadow: #338A62;
+      --blue: #4A90E2;
+      --blue-shadow: #2B6CB0;
+      --text-dark: #3A2B24;
+      --text-muted: #8C776C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--bg-dot) 1.8px, transparent 1.8px);
+      background-size: 24px 24px;
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+
+    .btn-3d {
+      border: none; border-radius: 16px; font-family: 'Fredoka', sans-serif; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s;
+      position: relative; user-select: none;
+    }
+    .btn-3d:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.03); }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px) scale(0.98); }
+    .btn-3d:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .btn-peach {
+      background: linear-gradient(180deg, #FF997E 0%, #FF7B59 100%); color: #FFF;
+      padding: 12px 20px; font-size: 0.95rem;
+      box-shadow: 0 5px 0 var(--primary-shadow), 0 8px 18px rgba(255, 123, 89, 0.28);
+    }
+    .btn-peach:active:not(:disabled) { box-shadow: 0 2px 0 var(--primary-shadow); }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #FF85A8 0%, #FF618E 100%); color: #FFF;
+      padding: 11px 18px; font-size: 0.9rem;
+      box-shadow: 0 5px 0 var(--pink-shadow), 0 8px 18px rgba(255, 97, 142, 0.28);
+    }
+    .btn-pink:active:not(:disabled) { box-shadow: 0 2px 0 var(--pink-shadow); }
+
+    .btn-sage {
+      background: linear-gradient(180deg, #65C99A 0%, #48AE7E 100%); color: #FFF;
+      padding: 11px 18px; font-size: 0.9rem;
+      box-shadow: 0 5px 0 var(--sage-shadow), 0 8px 18px rgba(72, 174, 126, 0.28);
+    }
+    .btn-sage:active:not(:disabled) { box-shadow: 0 2px 0 var(--sage-shadow); }
+
+    .btn-cream {
+      background: #FFF8F2; color: var(--text-dark); border: 2px solid var(--card-border);
+      padding: 10px 16px; font-size: 0.88rem; box-shadow: 0 4px 0 #E6CEB8;
+    }
+    .btn-cream:active:not(:disabled) { box-shadow: 0 1px 0 #E6CEB8; }
+
+    .pulse-glow { animation: pulseGlow 1.8s infinite; }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); filter: brightness(1.08); } }
+
+    .toast-container { position: fixed; top: 18px; right: 18px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
+    .toast-notif {
+      background: #FFFFFF; border: 2px solid var(--card-border); border-left: 6px solid var(--pink);
+      padding: 14px 16px; border-radius: 18px; box-shadow: 0 14px 32px rgba(58, 43, 36, 0.16);
+      display: flex; align-items: flex-start; gap: 12px; animation: popToast 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popToast { 0% { opacity: 0; transform: translateY(-20px) scale(0.9); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .gateway-wrapper {
+      width: 100%; max-width: 440px; margin: auto; background: var(--card-bg); border: 2.5px solid var(--card-border);
+      border-radius: 30px; padding: 32px 26px; box-shadow: 0 16px 36px rgba(139, 94, 60, 0.1);
+      text-align: center; display: flex; flex-direction: column; gap: 16px;
+    }
+    .gateway-logo { width: 72px; height: 72px; background: #FFE5EC; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; margin: 0 auto; animation: floatGentle 3s ease-in-out infinite; }
+    @keyframes floatGentle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    .gateway-input { width: 100%; padding: 13px 16px; border-radius: 16px; border: 2px solid var(--card-border); background: #FFFBF8; font-family: 'Fredoka', sans-serif; font-size: 1rem; text-align: center; color: var(--text-dark); outline: none; transition: 0.2s; }
+    .gateway-input:focus { border-color: var(--primary); background: #FFF; }
+
+    .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .gender-card { padding: 14px 10px; border-radius: 18px; border: 2.5px solid var(--card-border); background: #FFF9F4; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .gender-card.selected-male { background: #EBF5FF; border-color: #5FA8F5; transform: translateY(-2px); }
+    .gender-card.selected-female { background: #FFE8F0; border-color: #FF759F; transform: translateY(-2px); }
+
+    .app-container { width: 100%; max-width: 920px; display: flex; flex-direction: column; gap: 18px; }
+    .top-header { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 24px; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 6px 18px rgba(139, 94, 60, 0.05); }
+    .brand-area { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { font-size: 1.6rem; background: #FFE5EC; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
+    .brand-info h1 { font-family: 'Fredoka', sans-serif; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .code-pill { background: #FFF2E6; color: var(--primary-shadow); font-size: 0.72rem; padding: 2px 10px; border-radius: 99px; border: 1px solid #FAD7BD; }
+    .top-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill-stat { background: #FFF9F4; border: 2px solid var(--card-border); padding: 6px 14px; border-radius: 14px; font-weight: 800; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; }
+
+    .nav-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-tab { background: var(--card-bg); border: 2px solid var(--card-border); color: var(--text-muted); padding: 10px 18px; border-radius: 16px; font-family: 'Fredoka', sans-serif; font-size: 0.92rem; cursor: pointer; transition: 0.2s; }
+    .nav-tab.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); box-shadow: 0 4px 0 var(--primary-shadow); }
+
+    .grid-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .grid-top { grid-template-columns: 1fr; } }
+    .card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(139, 94, 60, 0.05); }
+
+    .countdown-card { background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 55%, #FF99AC 100%); border: none; color: #FFFFFF; position: relative; overflow: hidden; }
+    .countdown-time { font-family: 'Fredoka', sans-serif; font-size: 1.95rem; font-weight: 700; }
+    .countdown-route { font-size: 0.85rem; font-weight: 700; background: rgba(255,255,255,0.22); padding: 6px 12px; border-radius: 12px; width: fit-content; }
+
+    .pet-room-card { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 26px; padding: 22px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 12px 30px rgba(139, 94, 60, 0.08); }
+    .room-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .level-badge { background: #E8F6ED; color: var(--sage); border: 1.5px solid #BCE3CA; padding: 3px 11px; border-radius: 12px; font-size: 0.8rem; font-weight: 800; }
+    .gender-badge-male { background: #EBF5FF; color: #2B7DE9; border: 1.5px solid #B8DAFF; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; }
+    .gender-badge-female { background: #FFE8F0; color: #E04877; border: 1.5px solid #FFC2D6; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; }
+
+    .xp-bar-box { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text-muted); font-weight: 800; min-width: 230px; }
+    .xp-track { flex: 1; height: 12px; background: #F5EAE0; border-radius: 99px; overflow: hidden; padding: 2px; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, #F6B93B, #FA983A); width: 0%; border-radius: 99px; transition: width 0.4s ease; }
+
+    .habitat-stage {
+      background: linear-gradient(180deg, #FFF3E4 0%, #FFE4CC 68%, #F3D1B0 68%, #EBC39E 100%);
+      border: 2.5px solid #F0D5BC; border-radius: 24px; min-height: 320px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 18px; position: relative; overflow: hidden;
+    }
+    .room-window { position: absolute; top: 58px; left: 28px; width: 76px; height: 86px; background: #DDF3FF; border: 4px solid #FFF; border-radius: 16px; z-index: 1; }
+    .room-plant { position: absolute; bottom: 72px; right: 26px; font-size: 2.5rem; z-index: 2; }
+    .room-rug { position: absolute; bottom: 18px; width: 250px; height: 46px; background: #FFD6DF; border: 3px dashed #FF9EB5; border-radius: 50%; z-index: 1; }
+
+    .stage-top-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; z-index: 5; flex-wrap: wrap; gap: 8px; }
+    .growth-pill { background: rgba(255, 255, 255, 0.92); border: 1.5px solid var(--card-border); padding: 6px 14px; border-radius: 14px; font-size: 0.8rem; font-weight: 800; }
+
+    .speech-bubble {
+      background: #FFFFFF; padding: 11px 18px; border-radius: 18px; border: 2px solid var(--card-border);
+      font-family: 'Fredoka', sans-serif; font-size: 0.94rem; text-align: center; max-width: 370px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06); position: relative; z-index: 6;
+      animation: floatBubble 3s ease-in-out infinite;
+    }
+    @keyframes floatBubble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    .pet-display-box { width: 210px; height: 200px; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; z-index: 4; }
+    .pet-svg { width: 100%; height: 100%; overflow: visible; }
+    .cat-eye-group { transform-origin: center; animation: catBlink 4s infinite; }
+    @keyframes catBlink { 0%, 94%, 98%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+    .cat-tail { transform-origin: 165px 175px; animation: tailWag 2s ease-in-out infinite; }
+    @keyframes tailWag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(15deg); } }
+
+    .is-walking .cat-body-waddle { transform-origin: 120px 180px; animation: bodyWaddle 0.42s ease-in-out infinite; }
+    @keyframes bodyWaddle {
+      0%, 100% { transform: translateY(0px) rotate(-2.5deg); }
+      25% { transform: translateY(-3px) rotate(0deg); }
+      50% { transform: translateY(0px) rotate(2.5deg); }
+      75% { transform: translateY(-3px) rotate(0deg); }
+    }
+    .is-walking .cat-paw-left { transform-origin: 88px 190px; animation: pawStepLeft 0.42s ease-in-out infinite; }
+    .is-walking .cat-paw-right { transform-origin: 152px 190px; animation: pawStepRight 0.42s ease-in-out infinite; }
+    @keyframes pawStepLeft {
+      0%, 100% { transform: translate(-6px, 0px) rotate(-8deg); }
+      25% { transform: translate(0px, -7px) rotate(0deg); }
+      50% { transform: translate(7px, 0px) rotate(8deg); }
+      75% { transform: translate(0px, 1px) rotate(0deg); }
+    }
+    @keyframes pawStepRight {
+      0%, 100% { transform: translate(7px, 0px) rotate(8deg); }
+      25% { transform: translate(0px, 1px) rotate(0deg); }
+      50% { transform: translate(-6px, 0px) rotate(-8deg); }
+      75% { transform: translate(0px, -7px) rotate(0deg); }
+    }
+
+    .cat-walk-out { animation: smoothWalkOut 2.8s linear forwards !important; }
+    @keyframes smoothWalkOut {
+      0% { transform: translateX(0px) scaleX(1); opacity: 1; }
+      82% { transform: translateX(340px) scaleX(1); opacity: 1; }
+      100% { transform: translateX(440px) scaleX(1); opacity: 0; }
+    }
+    .cat-walk-back { animation: smoothWalkBack 2.5s linear forwards !important; }
+    @keyframes smoothWalkBack {
+      0% { transform: translateX(440px) scaleX(-1); opacity: 0; }
+      15% { transform: translateX(360px) scaleX(-1); opacity: 1; }
+      94% { transform: translateX(0px) scaleX(-1); opacity: 1; }
+      100% { transform: translateX(0px) scaleX(1); opacity: 1; }
+    }
+
+    .visitor-cat-box { position: absolute; bottom: 24px; right: -220px; width: 175px; height: 170px; z-index: 8; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+    .visitor-enter-anim { animation: visitorWalkDeliver 5.4s linear forwards; }
+    @keyframes visitorWalkDeliver {
+      0% { transform: translateX(0px); }
+      26% { transform: translateX(-275px); }
+      74% { transform: translateX(-275px); }
+      100% { transform: translateX(0px); }
+    }
+    .visitor-enter-anim .visitor-svg-flip { animation: visitorFlipBack 5.4s step-end forwards; }
+    @keyframes visitorFlipBack {
+      0% { transform: scaleX(1); }
+      74% { transform: scaleX(-1); }
+      100% { transform: scaleX(-1); }
+    }
+    .visitor-bubble { background: #FFF0F5; border: 2px solid var(--pink); color: var(--text-dark); padding: 6px 12px; border-radius: 14px; font-family: 'Fredoka', sans-serif; font-size: 0.78rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(255, 107, 149, 0.25); margin-bottom: -8px; }
+
+    .happy-jump { animation: petJump 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important; }
+    @keyframes petJump { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-20px) scale(1.06); } }
+    .pet-shadow { height: 14px; background: rgba(139, 94, 60, 0.22); border-radius: 50%; margin-top: -12px; z-index: 3; transition: opacity 0.25s; }
+
+    .courier-bar { background: linear-gradient(135deg, #FFF5F8 0%, #FFF9F2 100%); border: 2px solid #FFD1DF; border-radius: 20px; padding: 14px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .courier-input { flex: 1; min-width: 200px; background: #FFFFFF; border: 2px solid var(--card-border); border-radius: 14px; padding: 11px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.9rem; outline: none; }
+    .courier-input:focus { border-color: var(--pink); }
+
+    .action-panel { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; background: #FFF9F4; padding: 16px; border-radius: 20px; border: 2px solid var(--card-border); }
+    .saving-panel { display: flex; flex-direction: column; gap: 16px; }
+    .goal-bar-track { width: 100%; height: 16px; background: #F5EAE0; border-radius: 99px; overflow: hidden; padding: 2px; }
+    .goal-bar-fill { height: 100%; background: linear-gradient(90deg, #52B788, #74C69D); width: 0%; border-radius: 99px; transition: width 0.5s ease; }
+    .qris-layout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .qris-layout-grid { grid-template-columns: 1fr; } }
+    .nominal-presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .preset-btn { background: #FFF6EE; border: 2px solid var(--card-border); padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .preset-btn.selected { background: var(--primary); border-color: var(--primary); color: #FFF; }
+    .form-input { width: 100%; background: #FFFBF8; border: 2px solid var(--card-border); padding: 11px 14px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; outline: none; }
+    .history-item { background: #FFF9F4; border: 1.5px solid var(--card-border); padding: 11px 14px; border-radius: 14px; display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); }
+    .custom-bar { display: flex; gap: 8px; align-items: center; background: rgba(255,255,255,0.88); padding: 5px 10px; border-radius: 99px; border: 1.5px solid var(--card-border); }
+    .color-dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid #FFF; transition: transform 0.15s; }
+    .color-dot:hover { transform: scale(1.2); }
+
+    .qris-box {
+      background: #FFFBF8; border: 2px dashed var(--card-border); border-radius: 18px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      margin-bottom: 10px; text-align: center;
+    }
+    .qris-qr-img {
+      width: 168px; height: 168px; border-radius: 14px; background: #FFFFFF;
+      border: 2px solid var(--card-border); padding: 8px; object-fit: contain;
+    }
+    .proof-preview-img {
+      max-width: 100%; max-height: 150px; border-radius: 14px;
+      border: 2px solid var(--card-border); object-fit: cover;
+    }
+    .monthly-summary-box {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-top: 6px;
+    }
+    .monthly-stat-card {
+      background: #FFF9F4; border: 1.5px solid var(--card-border); border-radius: 14px; padding: 10px 12px;
+    }
+    .monthly-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+    .game-lobby-box {
+      position: relative; border-radius: 26px; overflow: hidden; min-height: 350px;
+      background: linear-gradient(180deg, #3A8EBA 0%, #246A8F 55%, #164863 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 28px 20px; color: #FFF; gap: 16px;
+      border: 3px solid #96E0FF; box-shadow: inset 0 0 70px rgba(0,0,0,0.35);
+    }
+    .play-big-btn {
+      background: linear-gradient(180deg, #FFA44F 0%, #FF662E 100%); color: #FFF;
+      border: 3px solid #FFF5E4; border-radius: 99px; padding: 16px 44px;
+      font-family: 'Fredoka', sans-serif; font-size: 1.35rem; font-weight: 700;
+      letter-spacing: 0.5px; cursor: pointer;
+      box-shadow: 0 8px 0 #B3350E, 0 18px 34px rgba(0,0,0,0.38); transition: transform 0.15s;
+    }
+    .play-big-btn:hover { transform: scale(1.05); }
+    .play-big-btn:active { transform: translateY(4px) scale(0.98); }
+
+    .landscape-arena {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      background: #1B2428; z-index: 50000; overflow: hidden;
+      user-select: none; touch-action: none;
+    }
+
+    @media screen and (orientation: portrait) {
+      .landscape-arena.force-rotate {
+        width: 100vh; height: 100vw;
+        transform: rotate(90deg); transform-origin: top left;
+        left: 100vw; top: 0;
+      }
+    }
+
+    #river3dMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .arena-top-hud {
+      position: absolute; top: 12px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 20; pointer-events: none;
+    }
+    .arena-pill {
+      pointer-events: auto; background: rgba(14, 24, 30, 0.58); backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.34); color: #FFF;
+      padding: 6px 14px; border-radius: 99px; font-family: 'Fredoka', sans-serif;
+      font-size: 0.84rem; display: flex; align-items: center; gap: 10px;
+    }
+    .btn-exit-arena {
+      pointer-events: auto; background: rgba(220, 38, 38, 0.88); color: #FFF;
+      border: 1.5px solid rgba(255,255,255,0.45); padding: 6px 14px; border-radius: 99px;
+      font-family: 'Fredoka', sans-serif; font-size: 0.8rem; cursor: pointer;
+    }
+
+    .video-nametag {
+      position: absolute; z-index: 15; pointer-events: none; color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.88rem;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.8);
+      transform: translate(-50%, -100%); white-space: nowrap;
+    }
+
+    .paddle-touch-zone {
+      position: absolute; top: 48px; bottom: 60px; width: 48%; z-index: 12;
+      cursor: pointer; display: flex; align-items: center;
+    }
+    .paddle-touch-left { left: 0; justify-content: flex-start; padding-left: 14%; }
+    .paddle-touch-right { right: 0; justify-content: flex-end; padding-right: 14%; }
+
+    .video-arrow-indicator {
+      font-size: 2.65rem; font-weight: 900; color: #FFFFFF;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.75));
+      opacity: 0.94; transition: transform 0.08s ease; pointer-events: none;
+    }
+    .video-arrow-indicator.active-stroke { transform: translateY(-16px) scale(1.25); color: #FFE066; }
+
+    .floating-chat-layer { position: absolute; inset: 0; pointer-events: none; z-index: 18; overflow: hidden; }
+    .game-chat-bubble {
+      position: absolute; bottom: 44%; padding: 6px 13px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96); color: var(--text-dark);
+      font-family: 'Fredoka', sans-serif; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.28); border: 2px solid var(--pink);
+      animation: floatChatUp 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      max-width: 210px; text-align: center;
+    }
+    .game-chat-bubble.from-male { left: 32%; border-color: var(--blue); }
+    .game-chat-bubble.from-female { right: 32%; border-color: var(--pink); }
+    .game-chat-bubble.is-emote { font-size: 2.2rem; background: transparent; border: none; box-shadow: none; padding: 0; }
+
+    @keyframes floatChatUp {
+      0%   { opacity: 0; transform: translateY(12px) scale(0.7); }
+      12%  { opacity: 1; transform: translateY(0px) scale(1.05); }
+      80%  { opacity: 1; transform: translateY(-48px) scale(1); }
+      100% { opacity: 0; transform: translateY(-76px) scale(0.9); }
+    }
+
+    .arena-comms-dock {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 25;
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(14, 24, 30, 0.76); backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.28); padding: 6px 10px; border-radius: 99px; max-width: 96%;
+      flex-wrap: nowrap;
+    }
+    .dock-emote {
+      background: rgba(255,255,255,0.16); border: none; border-radius: 50%;
+      width: 32px; height: 32px; font-size: 1.05rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: transform 0.1s; flex-shrink: 0;
+    }
+    .dock-emote:active { transform: scale(1.3); }
+    .dock-input {
+      background: rgba(255,255,255,0.95); border: none; border-radius: 99px;
+      padding: 7px 12px; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem; font-weight: 700; width: 120px; outline: none;
+    }
+    .dock-send-btn {
+      background: var(--pink); color: #FFF; border: none; border-radius: 99px;
+      padding: 7px 11px; font-family: 'Fredoka', sans-serif; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;
+    }
+    .dock-voice-btn {
+      background: linear-gradient(180deg, #FF759F 0%, #E04877 100%); color: #FFF;
+      border: 1.5px solid #FFF; border-radius: 99px; padding: 7px 11px;
+      font-family: 'Fredoka', sans-serif; font-size: 0.76rem; cursor: pointer;
+      white-space: nowrap; touch-action: none; flex-shrink: 0;
+    }
+    .dock-voice-btn.recording { background: #DC2626; animation: pulseGlow 0.7s infinite; }
+    .dock-call-btn {
+      background: linear-gradient(180deg, #48AE7E 0%, #2E8B57 100%); color: #FFF;
+      border: 1.5px solid #FFF; border-radius: 99px; padding: 7px 12px;
+      font-family: 'Fredoka', sans-serif; font-size: 0.78rem; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .dock-call-btn.in-call { background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%); }
+    .dock-mute-btn {
+      background: rgba(255,255,255,0.2); color: #FFF;
+      border: 1.5px solid rgba(255,255,255,0.5); border-radius: 99px; padding: 7px 10px;
+      font-family: 'Fredoka', sans-serif; font-size: 0.76rem; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .dock-mute-btn.muted { background: rgba(239, 68, 68, 0.85); }
+
+    .voice-playing-banner {
+      position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 25;
+      background: rgba(255, 107, 149, 0.95); color: #FFF; padding: 5px 15px; border-radius: 99px;
+      font-family: 'Fredoka', sans-serif; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;
+    }
+
+    .arena-gameover {
+      position: absolute; inset: 0; background: rgba(14, 24, 30, 0.85); backdrop-filter: blur(8px);
+      z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: #FFF; gap: 14px; padding: 20px;
+    }
+
+    .particle { position: absolute; font-size: 1.6rem; pointer-events: none; z-index: 20; animation: partUp 1s ease-out forwards; }
+    @keyframes partUp { 0% { opacity: 1; transform: translateY(0) scale(0.6); } 100% { opacity: 0; transform: translateY(-70px) scale(1.3); } }
+  </style>
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div id="gatewayScreen" class="gateway-wrapper">
+  <div class="gateway-logo">🏡</div>
+  <div>
+    <h1 style="font-family:'Fredoka',sans-serif; font-size:1.7rem;">OurNest</h1>
+    <p style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">Masukkan Kode Ruang dari Admin dan pilih karaktermu!</p>
+  </div>
+  <input type="text" id="roomCodeInput" class="gateway-input" placeholder="Kode Ruang (Misal: J3)" />
+  <input type="text" id="myNameInput" class="gateway-input" style="font-size:0.92rem;" placeholder="Nama Panggilanmu" />
+
+  <div class="gender-grid">
+    <div class="gender-card selected-male" id="cardMale" onclick="selectGender('male')">
+      <span style="font-size:2rem;">🐱🎀</span>
+      <strong style="font-family:'Fredoka',sans-serif; font-size:0.95rem;">Pemain Kiri (Cowok)</strong>
+      <span style="font-size:0.74rem; color:var(--text-muted);">Dayung Kiri Rakit</span>
+    </div>
+    <div class="gender-card" id="cardFemale" onclick="selectGender('female')">
+      <span style="font-size:2rem;">🐱🌸</span>
+      <strong style="font-family:'Fredoka',sans-serif; font-size:0.95rem;">Pemain Kanan (Cewek)</strong>
+      <span style="font-size:0.74rem; color:var(--text-muted);">Dayung Kanan Rakit</span>
+    </div>
+  </div>
+
+  <button class="btn-3d btn-peach" onclick="joinRoom()">✨ Masuk ke Kamar Bersama</button>
+</div>
+
+<div id="mainApp" class="app-container hidden">
+  <div class="top-header">
+    <div class="brand-area">
+      <div class="brand-logo">🏡</div>
+      <div class="brand-info">
+        <h1>
+          <span id="appNameDisplay">OurNest</span>
+          <span class="code-pill" id="activeCodeBadge">---</span>
+        </h1>
+        <p style="font-size:0.78rem; font-weight:800; display:flex; align-items:center; gap:6px; margin-top:2px;">
+          <span id="syncDot" style="width:9px; height:9px; background:#F59E0B; border-radius:50%; display:inline-block;"></span>
+          <span id="syncStatusText" style="color:#D97706;">Menunggu Pasangan Bergabung...</span>
+        </p>
+      </div>
+    </div>
+    <div class="top-stats">
+      <button class="btn-3d btn-cream" id="btnToggleBgm" style="padding:6px 11px; font-size:0.78rem;" onclick="toggleAppBgm()">🎵 Backsound: On</button>
+      <div class="pill-stat"><span>🪙</span> <span id="coinCount">0</span></div>
+      <div class="pill-stat"><span>🔥</span> <span id="streakCount">1</span>d</div>
+      <button class="btn-3d btn-cream" style="padding:6px 12px; font-size:0.8rem;" onclick="leaveRoom()">🚪 Keluar</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="navRoomBtn" onclick="switchTab('room')">🐾 Kamar Kucing</button>
+    <button class="nav-tab" id="navGameBtn" onclick="switchTab('game')">🛶 Mabar River Drift</button>
+    <button class="nav-tab" id="navSavingBtn" onclick="switchTab('saving')">💳 Tabungan & QRIS</button>
+    <button class="nav-tab" id="navSettingsBtn" onclick="switchTab('settings')">⚙️ Pengaturan</button>
+  </div>
+
+  <div id="viewRoom">
+    <div class="grid-top" style="margin-bottom: 18px;">
+      <div class="card countdown-card">
+        <h3 style="font-family:'Fredoka',sans-serif; font-size:0.82rem; text-transform:uppercase;" id="meetupTitleDisplay">NEXT MEETUP</h3>
+        <div class="countdown-time" id="meetupCountdownDisplay">Menghitung...</div>
+        <div class="countdown-route" id="meetupRouteDisplay">✈️ Rute</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.84rem; color:var(--text-muted); font-weight:800;">Status Pasangan</span>
+          <span id="onlineBadge" style="font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:99px; background:#FEF3C7; color:#D97706;">1/2 Aktif</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:52px; height:52px; border-radius:16px; background:#FFF3E8; border:2px solid var(--card-border); display:flex; align-items:center; justify-content:center; font-size:1.7rem;" id="partnerIcon">❓</div>
+          <div>
+            <div style="font-weight:800; font-size:0.88rem;" id="partnerNameLabel">Pasangan belum masuk</div>
+            <div style="font-size:0.8rem; color:var(--pink); font-weight:700;" id="partnerMoodLabel">Mood: —</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <select id="myMoodSelect" class="form-input" style="padding:8px 10px; font-size:0.84rem;" onchange="updateMyMood(this.value)">
+            <option value="Kangen 🥺">Moodku: Kangen 🥺</option>
+            <option value="Semangat Kerja 💪">Moodku: Semangat 💪</option>
+            <option value="Pengen Jajan 🧋">Moodku: Pengen Jajan 🧋</option>
+            <option value="Sayang Banget 🥰">Moodku: Sayang Banget 🥰</option>
+          </select>
+          <button class="btn-3d btn-pink" style="padding:8px 14px; font-size:0.84rem;" onclick="sendQuickHug()">💌 Peluk</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pet-room-card">
+      <div class="room-header">
+        <div>
+          <h3 style="font-family:'Fredoka',sans-serif; font-size:1.18rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>🛏️</span>
+            <span id="roomNameDisplay">Kamar Masa Depan</span>
+            <span class="level-badge" id="levelBadge">Lv. 1</span>
+            <span id="myGenderBadge" class="gender-badge-male">♂️ Kucing Jantan</span>
+          </h3>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;">
+            Kucingmu: <strong id="myPetNameDisplay">Leo</strong> • Kucing Pasangan: <strong id="partnerPetNameDisplay">Mochi</strong>
+          </p>
+        </div>
+        <div class="xp-bar-box">
+          <span>XP: <span id="xpText">0 / 100</span></span>
+          <div class="xp-track"><div class="xp-fill" id="xpFillBar"></div></div>
+        </div>
+      </div>
+
+      <div class="habitat-stage" id="habitatArea">
+        <div class="room-window"></div>
+        <div class="room-plant">🪴</div>
+        <div class="room-rug"></div>
+
+        <div class="stage-top-bar">
+          <div class="growth-pill" id="growthStageLabel">🍼 Tahap 1: Bayi Kucing</div>
+          <div class="custom-bar" title="Ganti warna bulu kucingmu">
+            <div class="color-dot" style="background:#FFB86C;" onclick="changeMyCatColor('#FFB86C', '#E08E45')"></div>
+            <div class="color-dot" style="background:#FFF3E6;" onclick="changeMyCatColor('#FFF3E6', '#D4C2B0')"></div>
+            <div class="color-dot" style="background:#7C8B9E;" onclick="changeMyCatColor('#7C8B9E', '#526073')"></div>
+            <div class="color-dot" style="background:#FF9EBB;" onclick="changeMyCatColor('#FF9EBB', '#DB6E8F')"></div>
+          </div>
+        </div>
+
+        <div class="speech-bubble" id="speechBubble">Meow~ Ketik pesan di bawah biar aku antarkan ke pasanganmu! ✉️</div>
+
+        <div class="pet-display-box" onclick="petMyCat()" id="myPetBox">
+          <svg class="pet-svg" id="myPetSvg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="pet-shadow" id="myPetShadow" style="width: 85px;"></div>
+
+        <div class="visitor-cat-box hidden" id="visitorCatBox">
+          <div class="visitor-bubble" id="visitorBubble">Meong~ Ada amplop pesan! ✉️</div>
+          <svg class="visitor-svg-flip is-walking" width="150" height="145" viewBox="0 0 240 240" id="visitorPetSvg"></svg>
+        </div>
+      </div>
+
+      <div class="courier-bar">
+        <input type="text" id="catMessageInput" class="courier-input" placeholder="Tulis pesan manis biar diantar kucingmu ke pasangan..." onkeyup="if(event.key==='Enter') sendCatMessage()" />
+        <button class="btn-3d btn-pink" id="btnSendCatMsg" onclick="sendCatMessage()">🐾 Suruh Kucing Antar Pesan</button>
+      </div>
+
+      <div class="action-panel">
+        <div>
+          <div style="font-size:0.85rem; font-weight:800;" id="claimStatusText">🔒 Tombol Klaim XP Terkunci</div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">Nabung via QRIS minimal Rp 10.000 untuk klaim hadiah XP.</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-3d btn-sage" id="btnClaimSavingXp" onclick="claimSavingReward()" disabled>🔒 Klaim XP Nabung</button>
+          <button class="btn-3d btn-peach" onclick="feedMyCat()">🐟 Beri Makan (10 🪙)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewGame" class="card hidden">
+    <div class="game-lobby-box">
+      <div style="font-size:3.2rem;">🛶🌊🐊🦀</div>
+      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.75rem;">RIVER DRIFT — CO-OP RAFTING</h2>
+      <p style="font-size:0.9rem; max-width:500px; line-height:1.55; color:#EAF8FF;">
+        Arung jeram arus deras bersama pasanganmu! Dayung kiri & kanan untuk hindari buaya, kepiting merah, dan batu, lalu terjun melewati jeram & air terjun!
+      </p>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+        <button class="play-big-btn" onclick="enterLandscapeRiver(true)">▶ PLAY MABAR (LANDSCAPE)</button>
+      </div>
+
+      <button class="btn-3d btn-cream" style="font-size:0.82rem; padding:8px 16px;" onclick="enterLandscapeRiver(false)">
+        🐾 Latihan Sendiri (Kontrol 2 Dayung)
+      </button>
+    </div>
+  </div>
+
+  <div id="viewSaving" class="saving-panel hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="font-family:'Fredoka',sans-serif;">🎯 <span id="goalTitleDisplay">Target Tabungan</span></h3>
+        <span style="font-weight:800; color:var(--sage);" id="savedNominalText">Rp 0 / Rp 3.000.000</span>
+      </div>
+      <div class="goal-bar-track"><div class="goal-bar-fill" id="goalBarFill"></div></div>
+
+      <div class="monthly-summary-box">
+        <div class="monthly-stat-card">
+          <div style="font-size:0.74rem; color:var(--text-muted); font-weight:800;">BULAN INI</div>
+          <div style="font-family:'Fredoka',sans-serif; font-size:1.05rem; color:var(--sage); margin-top:2px;" id="currentMonthTotalText">Rp 0</div>
+        </div>
+        <div class="monthly-stat-card">
+          <div style="font-size:0.74rem; color:var(--text-muted); font-weight:800;">JUMLAH SETORAN BULAN INI</div>
+          <div style="font-family:'Fredoka',sans-serif; font-size:1.05rem; margin-top:2px;" id="currentMonthCountText">0x</div>
+        </div>
+      </div>
+
+      <div style="margin-top:6px;">
+        <div style="font-size:0.82rem; font-weight:800; color:var(--text-muted); margin-bottom:4px;">📅 Rekap Bulanan</div>
+        <div id="monthlyRecapList" class="monthly-list"></div>
+      </div>
+    </div>
+
+    <div class="qris-layout-grid">
+      <div class="card">
+        <h3 style="font-family:'Fredoka',sans-serif;">💳 Setor Tabungan QRIS</h3>
+
+        <div class="qris-box">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">Scan QRIS di Bawah Ini</div>
+          <img id="qrisQrPreview" class="qris-qr-img" src="" alt="QR Code QRIS" />
+          <input
+            type="text"
+            class="form-input"
+            id="qrisLinkInput"
+            style="font-size:0.82rem; padding:8px 12px;"
+            placeholder="Tempel link QRIS atau payload QR di sini..."
+            oninput="onQrisLinkChange(this.value)"
+          />
+          <button type="button" class="btn-3d btn-cream" style="padding:6px 12px; font-size:0.78rem;" onclick="saveQrisLinkOnly()">
+            💾 Simpan Link QRIS
+          </button>
+        </div>
+
+        <div class="nominal-presets">
+          <button type="button" class="preset-btn selected" onclick="selectNominal(10000, this)">10k</button>
+          <button type="button" class="preset-btn" onclick="selectNominal(25000, this)">25k</button>
+          <button type="button" class="preset-btn" onclick="selectNominal(50000, this)">50k</button>
+          <button type="button" class="preset-btn" onclick="selectNominal(100000, this)">100k</button>
+        </div>
+        <input type="number" class="form-input" id="customNominalInput" placeholder="Atau ketik bebas (min. 10.000)" min="10000" oninput="onCustomNominalInput(this.value)" />
+
+        <div class="form-group" style="margin-top:4px;">
+          <label for="proofUploadInput">📎 Upload Bukti Transfer (Wajib sebelum konfirmasi)</label>
+          <input type="file" id="proofUploadInput" class="form-input" accept="image/*" onchange="handleProofFileChange(event)" />
+          <img id="proofImagePreview" class="proof-preview-img hidden" alt="Preview Bukti Transfer" />
+          <span id="proofStatusLabel" style="font-size:0.76rem; font-weight:700; color:#D97706;">⚠️ Belum ada bukti TF diunggah</span>
+        </div>
+
+        <button class="btn-3d btn-peach" id="btnConfirmQrisSetor" style="width:100%;" onclick="processQrisTransaction()" disabled>
+          🔒 Upload Bukti TF Dulu (<span id="selectedNominalLabel">Rp 10.000</span>)
+        </button>
+      </div>
+
+      <div class="card">
+        <h4 style="font-family:'Fredoka',sans-serif;">📜 Riwayat Tabungan Real-Time</h4>
+        <div id="txHistoryList" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewSettings" class="card hidden">
+    <h3 style="font-family:'Fredoka',sans-serif;">⚙️ Pengaturan Ruang & Nama Kucing</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Nama Ruang</label><input class="form-input" type="text" id="editAppName" /></div>
+      <div class="form-group"><label>Nama Kucingku (<span id="editMyPetGenderLabel">Jantan</span>)</label><input class="form-input" type="text" id="editMyPetName" /></div>
+      <div class="form-group"><label>Judul Countdown</label><input class="form-input" type="text" id="editMeetupTitle" /></div>
+      <div class="form-group"><label>Waktu Pertemuan</label><input class="form-input" type="datetime-local" id="editMeetupDate" /></div>
+      <div class="form-group"><label>Rute Pertemuan</label><input class="form-input" type="text" id="editMeetupRoute" /></div>
+      <div class="form-group"><label>Nama Kamar</label><input class="form-input" type="text" id="editRoomName" /></div>
+      <div class="form-group"><label>Judul Target</label><input class="form-input" type="text" id="editGoalTitle" /></div>
+      <div class="form-group"><label>Nominal Target (Rp)</label><input class="form-input" type="number" id="editTargetAmount" /></div>
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label>Link / Teks QRIS</label>
+        <input class="form-input" type="text" id="editQrisLink" placeholder="Masukkan link QRIS atau teks QR..." />
+      </div>
+    </div>
+    <button class="btn-3d btn-peach" style="width:fit-content; margin-top:8px;" onclick="saveSettings()">💾 Simpan Perubahan</button>
+  </div>
+</div>
+
+<div id="landscapeArena" class="landscape-arena hidden force-rotate">
+  <div id="river3dMount"></div>
+
+  <div class="arena-top-hud">
+    <div class="arena-pill">
+      <span id="arenaBiomeLabel">🌿 Hutan Jeram</span>
+      <span>•</span>
+      <span>🏁 <strong id="riverDistanceText">0 m</strong></span>
+      <span>•</span>
+      <span>🪙 <strong id="riverScoreText">0</strong></span>
+      <span>•</span>
+      <span id="riverLivesText">❤️❤️❤️</span>
+    </div>
+    <button class="btn-exit-arena" onclick="exitLandscapeRiver()">✖ Keluar</button>
+  </div>
+
+  <div class="video-nametag" id="tagMale3d" style="left:45%; top:62%;">Unreal Habitat</div>
+  <div class="video-nametag" id="tagFemale3d" style="left:55%; top:62%;">Je</div>
+
+  <div class="paddle-touch-zone paddle-touch-left" onpointerdown="triggerPaddle('left')">
+    <div class="video-arrow-indicator" id="arrowLeftInd">⬆</div>
+  </div>
+  <div class="paddle-touch-zone paddle-touch-right" onpointerdown="triggerPaddle('right')">
+    <div class="video-arrow-indicator" id="arrowRightInd">⬆</div>
+  </div>
+
+  <div class="floating-chat-layer" id="floatingChatLayer"></div>
+
+  <div class="voice-playing-banner hidden" id="voicePlayingBanner">
+    <span>🔊</span>
+    <span id="voicePlayingText">Ayang ngomong...</span>
+  </div>
+
+  <div class="arena-comms-dock">
+    <button class="dock-call-btn" id="btnLiveCall" onclick="toggleLivePhoneCall()">📞 Telepon</button>
+    <button class="dock-mute-btn hidden" id="btnMuteMic" onclick="toggleMuteLiveMic()">🎤 Mic On</button>
+    <button class="dock-voice-btn" id="btnVoiceHold"
+      onpointerdown="startVoiceRecord(event)" onpointerup="stopVoiceRecord(event)" onpointerleave="stopVoiceRecord(event)">
+      🎙️ Tahan
+    </button>
+    <button class="dock-emote" onclick="sendGameEmote('❤️')">❤️</button>
+    <button class="dock-emote" onclick="sendGameEmote('😂')">😂</button>
+    <button class="dock-emote" onclick="sendGameEmote('😱')">😱</button>
+    <button class="dock-emote" onclick="sendGameEmote('🔥')">🔥</button>
+    <input type="text" id="gameMiniChatInput" class="dock-input" placeholder="Chat singkat..." maxlength="50"
+      onkeyup="if(event.key==='Enter') sendGameMiniChat()" />
+    <button class="dock-send-btn" onclick="sendGameMiniChat()">Kirim</button>
+  </div>
+
+  <audio id="remotePartnerAudio" autoplay playsinline></audio>
+
+  <div class="arena-gameover hidden" id="arenaGameOver">
+    <div style="font-size:2.8rem;">🌊🛶</div>
+    <h2 style="font-family:'Fredoka',sans-serif; font-size:1.6rem;" id="arenaOverTitle">Rakit Kandas!</h2>
+    <p style="font-size:0.9rem; max-width:420px; color:#E2ECE6;" id="arenaOverDesc">
+      Kalian menyusuri sungai sejauh 0 meter!
+    </p>
+    <div style="display:flex; gap:12px;">
+      <button class="btn-3d btn-peach" onclick="restartLandscapeRiver()">🔄 Main Lagi</button>
+      <button class="btn-3d btn-cream" onclick="exitLandscapeRiver()">🏠 Kembali ke Kamar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://hbctqscijjfzgxmfhnet.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ppLQHce-zBDa6d9XJ7yb0g_TneLvzqq';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim());
+
+  let myGender = 'male';
+  let myName = '';
+  let currentRoomCode = null;
+  let roomCache = null;
+  let realtimeChannel = null;
+  let onlineGenders = new Set();
+  let selectedNominal = 10000;
+  let lastEventId = Date.now();
+  let isCourierBusy = false;
+  let activeRoomBinding = { table: 'kamar', col: 'kode' };
+
+  let currentProofDataUrl = '';
+  let currentProofFile = null;
+  let currentQrisLink = '';
+
+  const RIVER_HALF_WIDTH = 9.5;
+
+  let r3d = {
+    initialized: false,
+    running: false,
+    coopMode: true,
+    scene: null,
+    camera: null,
+    renderer: null,
+    dirLight: null,
+    hemiLight: null,
+    waterMat: null,
+    waterNormalMap: null,
+    causticTex: null,
+    bedTex: null,
+    woodTex: null,
+    crocScaleTex: null,
+    raftFoamOutline: null,
+    leftPaddleFoam: null,
+    rightPaddleFoam: null,
+    raftGroup: null,
+    leftPaddlePivot: null,
+    rightPaddlePivot: null,
+    malePlayerMesh: null,
+    femalePlayerMesh: null,
+    fireflies: null,
+    worldZ: 0,
+    raftX: 0,
+    raftY: 0,
+    raftVy: 0,
+    raftVx: 0,
+    raftYaw: 0,
+    wasAirborne: false,
+    camShake: 0,
+    speed: 0.36,
+    distance: 0,
+    coinsEarned: 0,
+    lives: 3,
+    leftAnim: 0,
+    rightAnim: 0,
+    envChunks: [],
+    obstacles: [],
+    coins: [],
+    ramps: [],
+    falls: [],
+    sparks: [],
+    chaserCroc: null,
+    chaseTimer: 0,
+    chaseCooldown: 120,
+    spawnDist: 0,
+    biome: 'jungle'
+  };
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecordingVoice = false;
+
+  let audioCtx = null;
+  let appBgmEnabled = true;
+  let appBgmTimer = null;
+  let gameMusicTimer = null;
+  let riverWaterNode = null;
+  let riverWaterGain = null;
+  let appMusicGain = null;
+  let gameSoftMusicGain = null;
+
+  const cozyMelodyNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+  const riverSoftMelodyNotes = [392.00, 493.88, 587.33, 493.88, 440.00, 523.25, 659.25, 523.25];
+  let cozyStep = 0;
+  let riverMelodyStep = 0;
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      appMusicGain = audioCtx.createGain();
+      appMusicGain.gain.value = 0.045;
+      appMusicGain.connect(audioCtx.destination);
+
+      gameSoftMusicGain = audioCtx.createGain();
+      gameSoftMusicGain.gain.value = 0.022;
+      gameSoftMusicGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playSoftNote(freq, targetGain, durationSec = 0.65) {
+    if (!audioCtx || !targetGain) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const noteGain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.linearRampToValueAtTime(0.35, now + 0.08);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    osc.connect(noteGain);
+    noteGain.connect(targetGain);
+
+    osc.start(now);
+    osc.stop(now + durationSec + 0.04);
+  }
+
+  function playCatMeowSound() {
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const formant = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(820, now + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(460, now + 0.52);
+
+    formant.type = 'bandpass';
+    formant.frequency.setValueAtTime(1100, now);
+    formant.frequency.linearRampToValueAtTime(750, now + 0.52);
+    formant.Q.value = 2.2;
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.24, now + 0.06);
+    gain.gain.setValueAtTime(0.20, now + 0.24);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.56);
+
+    osc.connect(formant);
+    formant.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.58);
+  }
+
+  function playCatPurrSound() {
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    const masterGain = audioCtx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(34, now);
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(24, now);
+    lfoGain.gain.setValueAtTime(11, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(145, now);
+
+    masterGain.gain.setValueAtTime(0.001, now);
+    masterGain.gain.linearRampToValueAtTime(0.18, now + 0.12);
+    masterGain.gain.setValueAtTime(0.16, now + 0.65);
+    masterGain.gain.exponentialRampToValueAtTime(0.0008, now + 1.05);
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    osc.connect(filter);
+    filter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+
+    lfo.start(now);
+    osc.start(now);
+    lfo.stop(now + 1.08);
+    osc.stop(now + 1.08);
+  }
+
+  function playHitOrCrocSound(isCrocAttack = false) {
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = isCrocAttack ? 'sawtooth' : 'triangle';
+    osc.frequency.setValueAtTime(isCrocAttack ? 190 : 135, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + (isCrocAttack ? 0.34 : 0.24));
+
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (isCrocAttack ? 0.36 : 0.26));
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  }
+
+  function playRaftJumpSound() {
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now + 0.18);
+
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  function playRaftWaterSplashSound() {
+    ensureAudioContext();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const len = Math.floor(audioCtx.sampleRate * 0.32);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(750, now);
+    filter.frequency.exponentialRampToValueAtTime(240, now + 0.3);
+    filter.Q.value = 0.8;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.26, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(now);
+  }
+
+  function startAppBacksound() {
+    if (!appBgmEnabled) return;
+    ensureAudioContext();
+    if (appBgmTimer) return;
+    appBgmTimer = setInterval(() => {
+      if (!appBgmEnabled || (!r3d.running && !document.getElementById('landscapeArena').classList.contains('hidden'))) return;
+      if (audioCtx && audioCtx.state === 'running') {
+        const freq = cozyMelodyNotes[cozyStep % cozyMelodyNotes.length];
+        cozyStep++;
+        playSoftNote(freq, appMusicGain, 0.72);
+      }
+    }, 680);
+  }
+
+  function stopAppBacksound() {
+    if (appBgmTimer) {
+      clearInterval(appBgmTimer);
+      appBgmTimer = null;
+    }
+  }
+
+  function startGameAmbienceAndSoftSong() {
+    ensureAudioContext();
+    stopAppBacksound();
+
+    if (!riverWaterNode) {
+      const bufferSize = audioCtx.sampleRate * 3;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.04 * white) / 1.04;
+        lastOut = data[i];
+        data[i] *= 2.4;
+      }
+
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 460;
+      filter.Q.value = 0.65;
+
+      riverWaterGain = audioCtx.createGain();
+      riverWaterGain.gain.value = 0.11;
+
+      whiteNoise.connect(filter);
+      filter.connect(riverWaterGain);
+      riverWaterGain.connect(audioCtx.destination);
+      whiteNoise.start(0);
+      riverWaterNode = whiteNoise;
+    } else if (riverWaterGain) {
+      riverWaterGain.gain.setTargetAtTime(0.11, audioCtx.currentTime, 0.25);
+    }
+
+    if (!gameMusicTimer && appBgmEnabled) {
+      gameMusicTimer = setInterval(() => {
+        if (audioCtx && audioCtx.state === 'running' && appBgmEnabled) {
+          const freq = riverSoftMelodyNotes[riverMelodyStep % riverSoftMelodyNotes.length];
+          riverMelodyStep++;
+          playSoftNote(freq, gameSoftMusicGain, 0.85);
+        }
+      }, 760);
+    }
+  }
+
+  function stopGameAmbienceAndSoftSong() {
+    if (gameMusicTimer) {
+      clearInterval(gameMusicTimer);
+      gameMusicTimer = null;
+    }
+    if (riverWaterGain && audioCtx) {
+      riverWaterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+    }
+    if (appBgmEnabled && !document.getElementById('mainApp').classList.contains('hidden')) {
+      startAppBacksound();
+    }
+  }
+
+  function toggleAppBgm() {
+    appBgmEnabled = !appBgmEnabled;
+    const btn = document.getElementById('btnToggleBgm');
+    if (appBgmEnabled) {
+      btn.textContent = '🎵 Backsound: On';
+      if (!r3d.running) startAppBacksound();
+      else startGameAmbienceAndSoftSong();
+    } else {
+      btn.textContent = '🔇 Backsound: Off';
+      stopAppBacksound();
+      if (gameMusicTimer) {
+        clearInterval(gameMusicTimer);
+        gameMusicTimer = null;
+      }
+    }
+  }
+
+  document.addEventListener('pointerdown', () => {
+    if (appBgmEnabled && !r3d.running && !appBgmTimer && !document.getElementById('mainApp').classList.contains('hidden')) {
+      startAppBacksound();
+    }
+  }, { once: false });
+
+  let liveCallActive = false;
+  let liveMicMuted = false;
+  let localCallStream = null;
+  let peerConn = null;
+  const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+  function createPeerConnection() {
+    if (peerConn) return peerConn;
+    const pc = new RTCPeerConnection(rtcConfig);
+
+    pc.onicecandidate = (event) => {
+      if (event.candidate && realtimeChannel) {
+        realtimeChannel.send({
+          type: 'broadcast',
+          event: 'webrtc_signal',
+          payload: { fromGender: myGender, signalType: 'candidate', candidate: event.candidate }
+        });
+      }
+    };
+
+    pc.ontrack = (event) => {
+      const audioEl = document.getElementById('remotePartnerAudio');
+      if (audioEl && event.streams && event.streams[0]) {
+        audioEl.srcObject = event.streams[0];
+        audioEl.play().catch(() => {});
+        showToast('Terhubung Telepon 📞', 'Suara pasangan sudah tersambung real-time!', '🎧');
+      }
+    };
+
+    if (localCallStream) {
+      localCallStream.getTracks().forEach(track => pc.addTrack(track, localCallStream));
+    }
+
+    peerConn = pc;
+    return pc;
+  }
+
+  async function toggleLivePhoneCall() {
+    if (!liveCallActive) {
+      try {
+        localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        liveCallActive = true;
+        liveMicMuted = false;
+
+        const btnCall = document.getElementById('btnLiveCall');
+        btnCall.textContent = '📵 Tutup';
+        btnCall.classList.add('in-call');
+
+        const btnMute = document.getElementById('btnMuteMic');
+        btnMute.classList.remove('hidden');
+        btnMute.classList.remove('muted');
+        btnMute.textContent = '🎤 Mic On';
+
+        const pc = createPeerConnection();
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+
+        if (realtimeChannel) {
+          realtimeChannel.send({
+            type: 'broadcast',
+            event: 'webrtc_signal',
+            payload: { fromGender: myGender, senderName: myName, signalType: 'offer', sdp: offer }
+          });
+        }
+        showToast('Telepon Aktif 📞', 'Kalian bisa ngobrol langsung tanpa pencet tombol!', '🎙️');
+      } catch (err) {
+        alert('⚠️ Izinkan akses mikrofon dulu untuk menelepon pasanganmu.');
+      }
+    } else {
+      endLivePhoneCall(true);
+    }
+  }
+
+  function toggleMuteLiveMic() {
+    if (!localCallStream) return;
+    liveMicMuted = !liveMicMuted;
+    localCallStream.getAudioTracks().forEach(t => { t.enabled = !liveMicMuted; });
+    const btnMute = document.getElementById('btnMuteMic');
+    if (liveMicMuted) {
+      btnMute.textContent = '🔇 Muted';
+      btnMute.classList.add('muted');
+    } else {
+      btnMute.textContent = '🎤 Mic On';
+      btnMute.classList.remove('muted');
+    }
+  }
+
+  function endLivePhoneCall(notifyPartner = false) {
+    liveCallActive = false;
+    liveMicMuted = false;
+    if (localCallStream) {
+      localCallStream.getTracks().forEach(t => t.stop());
+      localCallStream = null;
+    }
+    if (peerConn) {
+      peerConn.close();
+      peerConn = null;
+    }
+    const audioEl = document.getElementById('remotePartnerAudio');
+    if (audioEl) audioEl.srcObject = null;
+
+    const btnCall = document.getElementById('btnLiveCall');
+    btnCall.textContent = '📞 Telepon';
+    btnCall.classList.remove('in-call');
+    document.getElementById('btnMuteMic').classList.add('hidden');
+
+    if (notifyPartner && realtimeChannel) {
+      realtimeChannel.send({
+        type: 'broadcast',
+        event: 'webrtc_signal',
+        payload: { fromGender: myGender, signalType: 'hangup' }
+      });
+    }
+  }
+
+  async function handleIncomingRtcSignal(payload) {
+    if (payload.fromGender === myGender) return;
+    if (payload.signalType === 'offer') {
+      if (!localCallStream) {
+        try {
+          localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          liveCallActive = true;
+          liveMicMuted = false;
+          const btnCall = document.getElementById('btnLiveCall');
+          btnCall.textContent = '📵 Tutup';
+          btnCall.classList.add('in-call');
+          const btnMute = document.getElementById('btnMuteMic');
+          btnMute.classList.remove('hidden');
+          btnMute.classList.remove('muted');
+          btnMute.textContent = '🎤 Mic On';
+        } catch (e) {
+          return;
+        }
+      }
+      const pc = createPeerConnection();
+      await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      if (realtimeChannel) {
+        realtimeChannel.send({
+          type: 'broadcast',
+          event: 'webrtc_signal',
+          payload: { fromGender: myGender, signalType: 'answer', sdp: answer }
+        });
+      }
+    } else if (payload.signalType === 'answer' && peerConn) {
+      await peerConn.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+    } else if (payload.signalType === 'candidate' && peerConn && payload.candidate) {
+      try {
+        await peerConn.addIceCandidate(new RTCIceCandidate(payload.candidate));
+      } catch (e) {}
+    } else if (payload.signalType === 'hangup') {
+      endLivePhoneCall(false);
+      showToast('Telepon Berakhir 📵', 'Pasangan menutup panggilan.', '📞');
+    }
+  }
+
+  function getRiverCenterX(worldZ) {
+    return Math.sin(worldZ * 0.032) * 8.2 + Math.cos(worldZ * 0.014) * 4.4;
+  }
+
+  function createWaterNormalTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) {
+      for (let x = 0; x < 256; x++) {
+        const idx = (y * 256 + x) * 4;
+        const nx = Math.sin(x * 0.08 + Math.cos(y * 0.07) * 1.4) * 0.18 + Math.cos((x + y) * 0.05) * 0.12;
+        const ny = Math.cos(y * 0.08 + Math.sin(x * 0.07) * 1.4) * 0.18 + Math.sin((x - y) * 0.05) * 0.12;
+        img.data[idx]     = Math.floor((nx * 0.5 + 0.5) * 255);
+        img.data[idx + 1] = Math.floor((ny * 0.5 + 0.5) * 255);
+        img.data[idx + 2] = 250;
+        img.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(14, 28);
+    return tex;
+  }
+
+  function createCausticTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#204945';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = 'rgba(215, 245, 232, 0.16)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 24; i++) {
+      ctx.beginPath();
+      ctx.arc((i * 53) % 256, (i * 79) % 256, 24 + (i % 14), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(12, 24);
+    return tex;
+  }
+
+  function createNaturalRiverbedTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#4B5232';
+    ctx.fillRect(0, 0, 256, 256);
+    const stones = ['#353D24', '#666E45', '#2C331E', '#585F3B', '#3E462B'];
+    for (let i = 0; i < 190; i++) {
+      ctx.fillStyle = stones[i % stones.length];
+      const r = 3 + (i % 7);
+      ctx.beginPath();
+      ctx.ellipse((i * 59) % 256, (i * 97) % 256, r * 1.4, r * 0.95, (i % 3), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(16, 32);
+    return tex;
+  }
+
+  function createWoodGrainTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#6C4223';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 140; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(42, 22, 8, 0.34)' : 'rgba(155, 102, 58, 0.22)';
+      ctx.fillRect((i * 19) % 256, 0, 2 + (i % 4), 256);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function createCrocScaleTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#2B4423';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = '#182613';
+    for (let y = 0; y < 128; y += 16) {
+      for (let x = 0; x < 128; x += 16) {
+        ctx.fillRect(x + ((y / 16) % 2) * 6, y, 10, 10);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 6);
+    return tex;
+  }
+
+  function createSkyEnvironment(renderer, topHex, midHex, botHex) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, topHex);
+    grad.addColorStop(0.55, midHex);
+    grad.addColorStop(1, botHex);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
+
+    const sunGrad = ctx.createRadialGradient(256, 105, 4, 256, 105, 65);
+    sunGrad.addColorStop(0, 'rgba(255, 250, 210, 0.92)');
+    sunGrad.addColorStop(1, 'rgba(255, 250, 210, 0)');
+    ctx.fillStyle = sunGrad;
+    ctx.fillRect(180, 35, 160, 140);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromEquirectangular(tex);
+    pmrem.dispose();
+    return { bgTex: tex, envMap: envRT.texture };
+  }
+
+  function createRaftWhiteOutlineTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.lineWidth = 14;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(46, 36);
+    ctx.quadraticCurveTo(128, 28, 210, 36);
+    ctx.quadraticCurveTo(222, 128, 210, 220);
+    ctx.quadraticCurveTo(128, 228, 46, 220);
+    ctx.quadraticCurveTo(34, 128, 46, 36);
+    ctx.closePath();
+    ctx.stroke();
+    return new THREE.CanvasTexture(c);
+  }
+
+  function createPaddleFoamTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    ctx.ellipse(64, 64, 34, 48, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    return new THREE.CanvasTexture(c);
+  }
+
+  function createWaterfallFoamTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#5D7B75';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 240; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.92)' : 'rgba(220, 240, 236, 0.72)';
+      ctx.fillRect((i * 31) % 256, (i * 59) % 256, 6 + (i % 10), 28 + (i % 30));
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function selectGender(g) {
+    myGender = g;
+    document.getElementById('cardMale').className = 'gender-card' + (g === 'male' ? ' selected-male' : '');
+    document.getElementById('cardFemale').className = 'gender-card' + (g === 'female' ? ' selected-female' : '');
+  }
+
+  function showToast(title, msg, icon = '💌') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast-notif';
+    el.innerHTML = `<div style="font-size:1.6rem;">${icon}</div><div><h5 style="font-family:'Fredoka',sans-serif; font-size:0.95rem;">${title}</h5><p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${msg}</p></div>`;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 5500);
+  }
+
+  function spawnParticle(emoji) {
+    const box = document.getElementById('myPetBox');
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emoji;
+    p.style.left = (30 + Math.random() * 40) + '%';
+    p.style.top = (30 + Math.random() * 30) + '%';
+    box.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+
+  function buildCatSvgHtml(gender, color, darkColor, totalXp = 0, carryingLetter = false) {
+    const scale = totalXp >= 1500 ? 1.0 : (totalXp >= 500 ? 0.85 : 0.72);
+    const genderAcc = gender === 'male'
+      ? `
+        <polygon points="103,146 120,153 103,160" fill="#4A90E2" stroke="#245B9E" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="137,146 120,153 137,160" fill="#4A90E2" stroke="#245B9E" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="120" cy="153" r="4.5" fill="#74B9FF" stroke="#245B9E" stroke-width="2"/>
+      `
+      : `
+        <path d="M77,102 L71,97 M163,102 L169,97" stroke="#3A2B24" stroke-width="3" stroke-linecap="round"/>
+        <g transform="translate(156, 62) rotate(22)">
+          <ellipse cx="-10" cy="0" rx="10" ry="7" fill="#FF6B95" stroke="#C93B63" stroke-width="2.5"/>
+          <ellipse cx="10" cy="0" rx="10" ry="7" fill="#FF6B95" stroke="#C93B63" stroke-width="2.5"/>
+          <circle cx="0" cy="0" r="5" fill="#FFE5EC" stroke="#C93B63" stroke-width="2"/>
+        </g>
+      `;
+
+    const letterSvg = carryingLetter
+      ? `
+        <g transform="translate(144, 122) rotate(-8)">
+          <rect x="0" y="0" width="48" height="32" rx="6" fill="#FFFDF9" stroke="#FF6B95" stroke-width="3.2"/>
+          <polyline points="2,2 24,18 46,2" fill="none" stroke="#FF6B95" stroke-width="2.8"/>
+          <circle cx="24" cy="21" r="6.5" fill="#FF6B95"/>
+          <text x="24" y="24" font-size="8" fill="#FFF" text-anchor="middle">♥</text>
+        </g>
+      `
+      : '';
+
+    return `
+      <g transform="translate(120, 205) scale(${scale}) translate(-120, -205)">
+        <g class="cat-body-waddle">
+          <path class="cat-tail" d="M165,175 Q205,165 195,135" fill="none" stroke="${darkColor}" stroke-width="12" stroke-linecap="round"/>
+          <polygon points="68,95 58,42 102,72" fill="${color}" stroke="${darkColor}" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="73,88 66,53 94,74" fill="#FFB5C2"/>
+          <polygon points="172,95 182,42 138,72" fill="${color}" stroke="${darkColor}" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="167,88 174,53 146,74" fill="#FFB5C2"/>
+          <path d="M62,140 C55,85 80,62 120,62 C160,62 185,85 178,140 C186,182 162,205 120,205 C78,205 54,182 62,140 Z" fill="${color}" stroke="${darkColor}" stroke-width="4.5"/>
+          <ellipse cx="75" cy="121" rx="9.5" ry="5.5" fill="#FF8FA3" opacity="0.7"/>
+          <ellipse cx="165" cy="121" rx="9.5" ry="5.5" fill="#FF8FA3" opacity="0.7"/>
+          <g class="cat-eye-group">
+            <ellipse cx="90" cy="107" rx="8.5" ry="9.5" fill="#3A2B24"/><circle cx="87" cy="103" r="3.2" fill="#FFF"/>
+            <ellipse cx="150" cy="107" rx="8.5" ry="9.5" fill="#3A2B24"/><circle cx="147" cy="103" r="3.2" fill="#FFF"/>
+          </g>
+          <ellipse cx="120" cy="115" rx="5.5" ry="4" fill="#3A2B24"/>
+          <path d="M111,122 Q115.5,128 120,122 Q124.5,128 129,122" fill="none" stroke="#3A2B24" stroke-width="3.2" stroke-linecap="round"/>
+          ${genderAcc}
+          ${letterSvg}
+        </g>
+        <ellipse class="cat-paw-left" cx="88" cy="198" rx="15" ry="10" fill="${color}" stroke="${darkColor}" stroke-width="3.5"/>
+        <ellipse class="cat-paw-right" cx="152" cy="198" rx="15" ry="10" fill="${color}" stroke="${darkColor}" stroke-width="3.5"/>
+      </g>`;
+  }
+
+  function parseIsActive(raw) {
+    const val = raw.aktif !== undefined ? raw.aktif : raw.active;
+    if (val === undefined || val === null) return true;
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'number') return val !== 0;
+    const str = String(val).trim().toUpperCase();
+    if (['FALSE', 'SALAH', 'NONAKTIF', 'INACTIVE', '0', 'NO'].includes(str)) return false;
+    return true;
+  }
+
+  function normalizeKamarRow(raw) {
+    if (!raw) return null;
+    const maleRaw = raw.data_pria || raw.male_data || {};
+    const femaleRaw = raw.data_perempuan || raw.female_data || {};
+    return {
+      ...raw,
+      code: raw.kode || raw.code,
+      active: parseIsActive(raw),
+      app_name: raw.app_name || 'OurNest',
+      meetup_title: raw.judul_pertemuan || raw.meetup_title || 'NEXT MEETUP',
+      meetup_date: raw.meetup_date || '',
+      meetup_route: raw.rute_pertemuan || raw.meetup_route || 'Rute',
+      room_name: raw.nama_kamar || raw.room_name || 'Kamar Masa Depan',
+      goal_title: raw.judul_tujuan || raw.goal_title || 'Target Tabungan',
+      target_amount: Number(raw.jumlah_target ?? raw.target_amount ?? 3000000),
+      saved_amount: Number(raw.saved_amount ?? 0),
+      coins: Number(raw.koin ?? raw.coins ?? 0),
+      streak: Number(raw.garis ?? raw.streak ?? 1),
+      level: Number(raw.level ?? 1),
+      current_level_xp: Number(raw.current_level_xp ?? 0),
+      xp_needed_for_next: Number(raw.xp_diperlukan_untuk_berikutnya ?? raw.xp_needed_for_next ?? 100),
+      total_xp: Number(raw.total_xp ?? 0),
+      pending_claims: Array.isArray(raw.klaim_tertunda) ? raw.klaim_tertunda : (Array.isArray(raw.pending_claims) ? raw.pending_claims : []),
+      history: Array.isArray(raw.riwayat) ? raw.riwayat : (Array.isArray(raw.history) ? raw.history : []),
+      male_data: {
+        color: '#FFB86C',
+        darkColor: '#E08E45',
+        petName: 'Leo',
+        mood: 'Kangen 🥺',
+        joined: false,
+        ...maleRaw
+      },
+      female_data: {
+        color: '#FFF3E6',
+        darkColor: '#D4C2B0',
+        petName: 'Mochi',
+        mood: 'Sayang Banget 🥰',
+        joined: false,
+        ...femaleRaw
+      },
+      latest_event: raw.acara_terbaru || raw.latest_event || null,
+      qris_url: raw.qris_url || ''
+    };
+  }
+
+  function toKamarUpdatePayload(roomObj, partial) {
+    const merged = normalizeKamarRow({ ...roomObj, ...partial });
+    return {
+      app_name: merged.app_name,
+      judul_pertemuan: merged.meetup_title,
+      meetup_date: merged.meetup_date,
+      rute_pertemuan: merged.meetup_route,
+      nama_kamar: merged.room_name,
+      judul_tujuan: merged.goal_title,
+      jumlah_target: merged.target_amount,
+      saved_amount: merged.saved_amount,
+      koin: merged.coins,
+      level: merged.level,
+      current_level_xp: merged.current_level_xp,
+      xp_diperlukan_untuk_berikutnya: merged.xp_needed_for_next,
+      total_xp: merged.total_xp,
+      klaim_tertunda: merged.pending_claims,
+      riwayat: merged.history,
+      data_pria: merged.male_data,
+      data_perempuan: merged.female_data,
+      acara_terbaru: merged.latest_event,
+      qris_url: merged.qris_url
+    };
+  }
+
+  async function findRoomRecord(code) {
+    const candidates = [
+      { table: 'kamar', col: 'kode' },
+      { table: 'kamar', col: 'code' },
+      { table: 'rooms', col: 'code' },
+      { table: 'rooms', col: 'kode' }
+    ];
+
+    for (const c of candidates) {
+      const { data, error } = await sb.from(c.table).select('*').eq(c.col, code).limit(1);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return { row: data[0], table: c.table, col: c.col };
+      }
+    }
+    return null;
+  }
+
+  function broadcastRoomSync(payload) {
+    if (!realtimeChannel) return;
+    realtimeChannel.send({
+      type: 'broadcast',
+      event: 'room_sync',
+      payload
+    });
+  }
+
+  async function joinRoom() {
+    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+    const name = document.getElementById('myNameInput').value.trim();
+    if (!code || !name) { alert('Isi Kode Ruang dan Nama Panggilanmu dulu ya!'); return; }
+
+    const found = await findRoomRecord(code);
+    if (!found || !found.row) {
+      alert('❌ Kode Ruang tidak ditemukan! Minta kode valid ke Admin.');
+      return;
+    }
+
+    activeRoomBinding = { table: found.table, col: found.col };
+    const room = normalizeKamarRow(found.row);
+    if (!room.active) {
+      alert('⛔ Ruang ini sedang dinonaktifkan oleh Super Admin.');
+      return;
+    }
+
+    currentRoomCode = code;
+    myName = name;
+    roomCache = room;
+
+    const mySideKey = myGender === 'male' ? 'male_data' : 'female_data';
+    const updatedMyData = { ...room[mySideKey], joined: true, name: myName };
+    const nextEvent = {
+      id: Date.now(),
+      type: 'join',
+      fromGender: myGender,
+      senderName: myName,
+      text: `${myName} baru saja masuk kamar! 🎉`
+    };
+
+    await updateKamarSafe(code, {
+      [mySideKey]: updatedMyData,
+      latest_event: nextEvent
+    });
+
+    document.getElementById('gatewayScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    document.getElementById('activeCodeBadge').textContent = code;
+
+    const badge = document.getElementById('myGenderBadge');
+    badge.textContent = myGender === 'male' ? '♂️ Kucing Jantan' : '♀️ Kucing Betina';
+    badge.className = myGender === 'male' ? 'gender-badge-male' : 'gender-badge-female';
+    document.getElementById('editMyPetGenderLabel').textContent = myGender === 'male' ? 'Jantan' : 'Betina';
+
+    startAppBacksound();
+    setupRealtimeChannel(code);
+    renderUI(roomCache);
+    broadcastRoomSync({
+      type: 'join',
+      fromGender: myGender,
+      senderName: myName,
+      sideKey: mySideKey,
+      sideData: updatedMyData,
+      event: nextEvent
+    });
+  }
+
+  async function updateKamarSafe(code, partial) {
+    const payload = toKamarUpdatePayload(roomCache || {}, partial);
+    const targets = [
+      activeRoomBinding,
+      { table: 'kamar', col: 'kode' },
+      { table: 'rooms', col: 'code' }
+    ];
+
+    for (const t of targets) {
+      let res = await sb.from(t.table).update(payload).eq(t.col, code).select();
+      if (res.error && Object.prototype.hasOwnProperty.call(payload, 'qris_url')) {
+        const cleanPayload = { ...payload };
+        delete cleanPayload.qris_url;
+        res = await sb.from(t.table).update(cleanPayload).eq(t.col, code).select();
+      }
+      if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
+        activeRoomBinding = { table: t.table, col: t.col };
+        break;
+      }
+    }
+
+    if (roomCache) {
+      roomCache = normalizeKamarRow({ ...roomCache, ...partial });
+    }
+  }
+
+  function setupRealtimeChannel(code) {
+    if (realtimeChannel) {
+      sb.removeChannel(realtimeChannel);
+      realtimeChannel = null;
+    }
+
+    realtimeChannel = sb.channel(`room-${code}`, {
+      config: { presence: { key: myGender } }
+    });
+
+    realtimeChannel.on('presence', { event: 'sync' }, () => {
+      const state = realtimeChannel.presenceState();
+      onlineGenders = new Set(Object.keys(state));
+      if (roomCache) renderUI(roomCache);
+    });
+
+    realtimeChannel.on('broadcast', { event: 'room_sync' }, ({ payload }) => {
+      if (!payload || payload.fromGender === myGender || !roomCache) return;
+
+      if (payload.sideKey && payload.sideData) {
+        roomCache = normalizeKamarRow({
+          ...roomCache,
+          [payload.sideKey]: payload.sideData
+        });
+      }
+
+      if (payload.event && payload.event.id && payload.event.id > lastEventId) {
+        lastEventId = payload.event.id;
+        roomCache = normalizeKamarRow({
+          ...roomCache,
+          latest_event: payload.event
+        });
+        handleIncomingPartnerEvent(payload.event, roomCache);
+      }
+
+      renderUI(roomCache);
+    });
+
+    realtimeChannel.on('broadcast', { event: 'river_paddle' }, ({ payload }) => {
+      if (payload.fromGender !== myGender) {
+        applyPaddlePhysics(payload.side);
+      }
+    });
+
+    realtimeChannel.on('broadcast', { event: 'river_start' }, ({ payload }) => {
+      if (payload.fromGender !== myGender && !r3d.running) {
+        enterLandscapeRiver(true, true);
+        playCatMeowSound();
+        showToast('Ajak Mabar! 🛶', `${payload.senderName} mulai River Drift!`, '🌊');
+      }
+    });
+
+    realtimeChannel.on('broadcast', { event: 'game_chat' }, ({ payload }) => {
+      spawnFloatingGameBubble(payload.fromGender, payload.text, payload.isEmote);
+      if (payload.fromGender !== myGender) {
+        playCatMeowSound();
+        if (document.getElementById('landscapeArena').classList.contains('hidden')) {
+          showToast(`Pesan dari ${payload.senderName}`, payload.text, '💬');
+        }
+      }
+    });
+
+    realtimeChannel.on('broadcast', { event: 'game_voice' }, ({ payload }) => {
+      if (payload.fromGender !== myGender) {
+        playCatMeowSound();
+        playIncomingVoice(payload.senderName, payload.audioBase64);
+      }
+    });
+
+    realtimeChannel.on('broadcast', { event: 'webrtc_signal' }, ({ payload }) => {
+      handleIncomingRtcSignal(payload);
+    });
+
+    const onRowUpdated = (payload) => {
+      if (!payload?.new) return;
+      const updatedRoom = normalizeKamarRow(payload.new);
+      roomCache = updatedRoom;
+
+      if (!updatedRoom.active) {
+        alert('⛔ Ruang ini dinonaktifkan oleh Admin.');
+        location.reload();
+        return;
+      }
+
+      const ev = updatedRoom.latest_event;
+      if (ev && ev.id && ev.id > lastEventId) {
+        lastEventId = ev.id;
+        if (ev.fromGender !== myGender) {
+          handleIncomingPartnerEvent(ev, updatedRoom);
+        }
+      }
+
+      renderUI(updatedRoom);
+    };
+
+    realtimeChannel.on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: activeRoomBinding.table, filter: `${activeRoomBinding.col}=eq.${code}` },
+      onRowUpdated
+    );
+
+    realtimeChannel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        await realtimeChannel.track({ gender: myGender, name: myName, online_at: new Date().toISOString() });
+      }
+    });
+  }
+
+  function buildQrImageUrl(linkOrText) {
+    const clean = (linkOrText || '').trim();
+    const payload = clean || 'OURNEST-QRIS-DEFAULT';
+    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+  }
+
+  function updateQrisDisplay(linkVal) {
+    currentQrisLink = (linkVal || '').trim();
+    const qrImg = document.getElementById('qrisQrPreview');
+    const qrisInp = document.getElementById('qrisLinkInput');
+    const editQrisInp = document.getElementById('editQrisLink');
+    if (qrImg) qrImg.src = buildQrImageUrl(currentQrisLink);
+    if (qrisInp && document.activeElement !== qrisInp) qrisInp.value = currentQrisLink;
+    if (editQrisInp && document.activeElement !== editQrisInp) editQrisInp.value = currentQrisLink;
+  }
+
+  function onQrisLinkChange(val) {
+    currentQrisLink = (val || '').trim();
+    const qrImg = document.getElementById('qrisQrPreview');
+    if (qrImg) qrImg.src = buildQrImageUrl(currentQrisLink);
+    const editQrisInp = document.getElementById('editQrisLink');
+    if (editQrisInp) editQrisInp.value = currentQrisLink;
+  }
+
+  async function saveQrisLinkOnly() {
+    if (!currentRoomCode) return;
+    const val = document.getElementById('qrisLinkInput').value.trim();
+    await updateKamarSafe(currentRoomCode, { qris_url: val });
+    updateQrisDisplay(val);
+    showToast('Tersimpan!', 'Link QRIS berhasil diperbarui.', '✅');
+  }
+
+  function refreshConfirmButtonState() {
+    const btn = document.getElementById('btnConfirmQrisSetor');
+    const statusLbl = document.getElementById('proofStatusLabel');
+    if (!btn) return;
+    const hasProof = Boolean(currentProofFile || currentProofDataUrl);
+    if (hasProof) {
+      btn.disabled = false;
+      btn.innerHTML = `✅ Konfirmasi Setor (<span id="selectedNominalLabel">Rp ${selectedNominal.toLocaleString('id-ID')}</span>)`;
+      if (statusLbl) {
+        statusLbl.textContent = `✅ Bukti TF siap: ${currentProofFile ? currentProofFile.name : 'Terlampir'}`;
+        statusLbl.style.color = 'var(--sage)';
+      }
+    } else {
+      btn.disabled = true;
+      btn.innerHTML = `🔒 Upload Bukti TF Dulu (<span id="selectedNominalLabel">Rp ${selectedNominal.toLocaleString('id-ID')}</span>)`;
+      if (statusLbl) {
+        statusLbl.textContent = '⚠️ Belum ada bukti TF diunggah';
+        statusLbl.style.color = '#D97706';
+      }
+    }
+  }
+
+  function handleProofFileChange(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+      currentProofFile = null;
+      currentProofDataUrl = '';
+      document.getElementById('proofImagePreview').classList.add('hidden');
+      refreshConfirmButtonState();
+      return;
+    }
+    currentProofFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentProofDataUrl = e.target.result || '';
+      const img = document.getElementById('proofImagePreview');
+      img.src = currentProofDataUrl;
+      img.classList.remove('hidden');
+      refreshConfirmButtonState();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function uploadProofToSupabaseIfAvailable(file, code) {
+    if (!file || !code) return null;
+    try {
+      const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '');
+      const path = `${code}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error } = await sb.storage.from('qris-proofs').upload(path, file, { upsert: false });
+      if (error) return null;
+      const { data } = sb.storage.from('qris-proofs').getPublicUrl(path);
+      return data?.publicUrl || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderMonthlyRecap(historyList) {
+    const list = Array.isArray(historyList) ? historyList : [];
+    const now = new Date();
+    const currentKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const groups = {};
+
+    list.forEach(item => {
+      const ts = item.created_at ? new Date(item.created_at) : now;
+      const validDate = isNaN(ts.getTime()) ? now : ts;
+      const key = `${validDate.getFullYear()}-${String(validDate.getMonth() + 1).padStart(2, '0')}`;
+      const label = validDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      if (!groups[key]) {
+        groups[key] = { key, label, total: 0, count: 0 };
+      }
+      groups[key].total += Number(item.amount || 0);
+      groups[key].count += 1;
+    });
+
+    const curGroup = groups[currentKey] || { total: 0, count: 0 };
+    const curTotalEl = document.getElementById('currentMonthTotalText');
+    const curCountEl = document.getElementById('currentMonthCountText');
+    if (curTotalEl) curTotalEl.textContent = 'Rp ' + Number(curGroup.total).toLocaleString('id-ID');
+    if (curCountEl) curCountEl.textContent = `${curGroup.count}x`;
+
+    const recapContainer = document.getElementById('monthlyRecapList');
+    if (!recapContainer) return;
+
+    const sortedKeys = Object.keys(groups).sort().reverse();
+    if (sortedKeys.length === 0) {
+      recapContainer.innerHTML = `<div class="history-item"><span>Belum ada setoran tercatat</span><span>Rp 0</span></div>`;
+      return;
+    }
+
+    recapContainer.innerHTML = sortedKeys.map(k => {
+      const g = groups[k];
+      return `
+        <div class="history-item">
+          <span>🗓️ ${g.label} (${g.count}x setor)</span>
+          <span style="color:var(--sage);">Rp ${Number(g.total).toLocaleString('id-ID')}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function enterLandscapeRiver(coopMode, fromPartnerInvite = false) {
+    const arena = document.getElementById('landscapeArena');
+    arena.classList.remove('hidden');
+
+    startGameAmbienceAndSoftSong();
+
+    try {
+      if (arena.requestFullscreen) await arena.requestFullscreen();
+      else if (arena.webkitRequestFullscreen) await arena.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+    } catch (e) {}
+
+    setTimeout(() => {
+      initRiver3DGame(coopMode);
+      resizeRiverRenderer();
+    }, 100);
+
+    if (coopMode && !fromPartnerInvite && realtimeChannel) {
+      realtimeChannel.send({
+        type: 'broadcast',
+        event: 'river_start',
+        payload: { fromGender: myGender, senderName: myName }
+      });
+    }
+  }
+
+  function restartLandscapeRiver() {
+    document.getElementById('arenaGameOver').classList.add('hidden');
+    startGameAmbienceAndSoftSong();
+    initRiver3DGame(r3d.coopMode);
+  }
+
+  async function exitLandscapeRiver() {
+    r3d.running = false;
+    endLivePhoneCall(true);
+    stopGameAmbienceAndSoftSong();
+    document.getElementById('landscapeArena').classList.add('hidden');
+    document.getElementById('arenaGameOver').classList.add('hidden');
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (e) {}
+  }
+
+  function resizeRiverRenderer() {
+    if (!r3d.initialized) return;
+    const mount = document.getElementById('river3dMount');
+    const W = mount.clientWidth || window.innerWidth;
+    const H = mount.clientHeight || window.innerHeight;
+    r3d.camera.aspect = W / H;
+    r3d.camera.updateProjectionMatrix();
+    r3d.renderer.setSize(W, H);
+  }
+  window.addEventListener('resize', resizeRiverRenderer);
+
+  function setupThreeScene() {
+    if (r3d.initialized) return;
+    const mount = document.getElementById('river3dMount');
+    const W = mount.clientWidth || window.innerWidth;
+    const H = mount.clientHeight || window.innerHeight;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(56, W / H, 0.1, 200);
+    camera.position.set(0, 2.85, 4.35);
+    camera.lookAt(0, 0.75, -11);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(W, H);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    mount.innerHTML = '';
+    mount.appendChild(renderer.domElement);
+
+    const skyJungle = createSkyEnvironment(renderer, '#5C6F58', '#8FA17E', '#C4CEAE');
+    scene.background = skyJungle.bgTex;
+    scene.environment = skyJungle.envMap;
+    scene.fog = new THREE.FogExp2(0x4E5C46, 0.01);
+
+    const hemiLight = new THREE.HemisphereLight(0xDCE6C8, 0x26301D, 0.88);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xFFF0C2, 1.4);
+    dirLight.position.set(12, 22, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 75;
+    const d = 20;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    const waterNormalMap = createWaterNormalTexture();
+    const causticTex = createCausticTexture();
+    const bedTex = createNaturalRiverbedTexture();
+    const woodTex = createWoodGrainTexture();
+    const crocScaleTex = createCrocScaleTexture();
+    const raftOutlineTex = createRaftWhiteOutlineTexture();
+    const paddleFoamTex = createPaddleFoamTexture();
+
+    const riverBed = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 200),
+      new THREE.MeshStandardMaterial({ map: bedTex, roughness: 0.92 })
+    );
+    riverBed.rotation.x = -Math.PI / 2;
+    riverBed.position.set(0, -0.52, -75);
+    riverBed.receiveShadow = true;
+    scene.add(riverBed);
+
+    const waterMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2D524A,
+      map: causticTex,
+      normalMap: waterNormalMap,
+      normalScale: new THREE.Vector2(0.22, 0.22),
+      transparent: true,
+      opacity: 0.86,
+      roughness: 0.28,
+      metalness: 0.05,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.22,
+      reflectivity: 0.45
+    });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(120, 200), waterMat);
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(0, 0.02, -75);
+    scene.add(water);
+
+    const ffGeo = new THREE.BufferGeometry();
+    const ffCount = 95;
+    const ffPos = new Float32Array(ffCount * 3);
+    for (let i = 0; i < ffCount; i++) {
+      ffPos[i * 3] = (Math.random() - 0.5) * 22;
+      ffPos[i * 3 + 1] = 0.4 + Math.random() * 4.5;
+      ffPos[i * 3 + 2] = 5 - Math.random() * 75;
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const ffMat = new THREE.PointsMaterial({ color: 0xFFF59D, size: 0.24, transparent: true, opacity: 0.9 });
+    const fireflies = new THREE.Points(ffGeo, ffMat);
+    scene.add(fireflies);
+
+    const raftGroup = new THREE.Group();
+
+    const raftFoamOutline = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.25, 3.85),
+      new THREE.MeshBasicMaterial({ map: raftOutlineTex, transparent: true, opacity: 0.94, depthWrite: false })
+    );
+    raftFoamOutline.rotation.x = -Math.PI / 2;
+    raftFoamOutline.position.y = 0.04;
+    raftGroup.add(raftFoamOutline);
+
+    const leftPaddleFoam = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.1, 1.5),
+      new THREE.MeshBasicMaterial({ map: paddleFoamTex, transparent: true, opacity: 0.0, depthWrite: false })
+    );
+    leftPaddleFoam.rotation.x = -Math.PI / 2;
+    leftPaddleFoam.position.set(-1.65, 0.04, 0.55);
+    raftGroup.add(leftPaddleFoam);
+
+    const rightPaddleFoam = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.1, 1.5),
+      new THREE.MeshBasicMaterial({ map: paddleFoamTex, transparent: true, opacity: 0.0, depthWrite: false })
+    );
+    rightPaddleFoam.rotation.x = -Math.PI / 2;
+    rightPaddleFoam.position.set(1.65, 0.04, 0.55);
+    raftGroup.add(rightPaddleFoam);
+
+    const logMat = new THREE.MeshStandardMaterial({
+      map: woodTex,
+      bumpMap: woodTex,
+      bumpScale: 0.03,
+      roughness: 0.48
+    });
+    const endCapMat = new THREE.MeshStandardMaterial({ color: 0xD2A474, roughness: 0.6 });
+    for (let i = 0; i < 6; i++) {
+      const logMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 2.65, 20), logMat);
+      logMesh.rotation.x = Math.PI / 2;
+      logMesh.position.set(-0.92 + i * 0.368, 0.15, 0);
+      logMesh.castShadow = true;
+      logMesh.receiveShadow = true;
+      raftGroup.add(logMesh);
+
+      [-1.33, 1.33].forEach(zEnd => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 16), endCapMat);
+        cap.rotation.x = Math.PI / 2;
+        cap.position.set(-0.92 + i * 0.368, 0.15, zEnd);
+        raftGroup.add(cap);
+      });
+    }
+
+    const crossLogMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x4E2C14, roughness: 0.7 });
+    [-0.75, 0.75].forEach(zPos => {
+      const cross = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.25, 14), crossLogMat);
+      cross.rotation.z = Math.PI / 2;
+      cross.position.set(0, 0.31, zPos);
+      cross.castShadow = true;
+      raftGroup.add(cross);
+    });
+
+    const malePlayerMesh = createVideoExplorerCharacter(0xFFB86C);
+    malePlayerMesh.position.set(-0.56, 0.30, 0.05);
+    raftGroup.add(malePlayerMesh);
+
+    const femalePlayerMesh = createVideoExplorerCharacter(0xFFF3E6);
+    femalePlayerMesh.position.set(0.56, 0.30, 0.05);
+    raftGroup.add(femalePlayerMesh);
+
+    const leftPaddlePivot = createVideoPaddle(-1, woodTex);
+    leftPaddlePivot.position.set(-0.98, 0.56, 0.05);
+    raftGroup.add(leftPaddlePivot);
+
+    const rightPaddlePivot = createVideoPaddle(1, woodTex);
+    rightPaddlePivot.position.set(0.98, 0.56, 0.05);
+    raftGroup.add(rightPaddlePivot);
+
+    scene.add(raftGroup);
+
+    const envChunks = [];
+    for (let z = 14; z > -166; z -= 8) {
+      const chunk = createVideoRiverbankChunk(z, woodTex);
+      scene.add(chunk);
+      envChunks.push(chunk);
+    }
+
+    r3d.initialized = true;
+    r3d.scene = scene;
+    r3d.camera = camera;
+    r3d.renderer = renderer;
+    r3d.dirLight = dirLight;
+    r3d.hemiLight = hemiLight;
+    r3d.waterMat = waterMat;
+    r3d.waterNormalMap = waterNormalMap;
+    r3d.causticTex = causticTex;
+    r3d.bedTex = bedTex;
+    r3d.woodTex = woodTex;
+    r3d.crocScaleTex = crocScaleTex;
+    r3d.raftFoamOutline = raftFoamOutline;
+    r3d.leftPaddleFoam = leftPaddleFoam;
+    r3d.rightPaddleFoam = rightPaddleFoam;
+    r3d.raftGroup = raftGroup;
+    r3d.leftPaddlePivot = leftPaddlePivot;
+    r3d.rightPaddlePivot = rightPaddlePivot;
+    r3d.malePlayerMesh = malePlayerMesh;
+    r3d.femalePlayerMesh = femalePlayerMesh;
+    r3d.fireflies = fireflies;
+    r3d.envChunks = envChunks;
+  }
+
+  function createVideoExplorerCharacter(skinHex) {
+    const g = new THREE.Group();
+
+    const vestMat = new THREE.MeshStandardMaterial({ color: 0xFF7B19, roughness: 0.4 });
+    const vest = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), vestMat);
+    vest.scale.set(1.05, 0.85, 0.9);
+    vest.position.y = 0.24;
+    vest.castShadow = true;
+    g.add(vest);
+
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xFFE8CC, roughness: 0.35 });
+    [0.18, 0.30].forEach(yStripe => {
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.325, 0.035, 20), stripeMat);
+      stripe.position.y = yStripe;
+      g.add(stripe);
+    });
+
+    const headMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.6 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), headMat);
+    head.position.y = 0.56;
+    head.castShadow = true;
+    g.add(head);
+
+    const helmetMat = new THREE.MeshStandardMaterial({ color: 0xFFD91A, roughness: 0.28 });
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.30, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), helmetMat);
+    helmet.position.y = 0.60;
+    helmet.castShadow = true;
+    g.add(helmet);
+
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.35, 0.025, 22), helmetMat);
+    brim.position.y = 0.61;
+    g.add(brim);
+
+    return g;
+  }
+
+  function createVideoPaddle(dirSign, woodTex) {
+    const pivot = new THREE.Group();
+    const shaftMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55 });
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0xF5F2EB, roughness: 0.35 });
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.9, 14), shaftMat);
+    shaft.rotation.z = dirSign * 0.98;
+    shaft.position.set(dirSign * 0.62, -0.18, 0);
+    shaft.castShadow = true;
+    pivot.add(shaft);
+
+    const blade = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), bladeMat);
+    blade.scale.set(1.15, 0.16, 0.5);
+    blade.rotation.z = dirSign * 0.98;
+    blade.position.set(dirSign * 1.32, -0.60, 0);
+    blade.castShadow = true;
+    pivot.add(blade);
+
+    return pivot;
+  }
+
+  function createVideoRiverbankChunk(zPos, woodTex) {
+    const chunk = new THREE.Group();
+    chunk.position.z = zPos;
+
+    const bankRockMat = new THREE.MeshStandardMaterial({ color: 0x454D38, roughness: 0.85 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x566A36, roughness: 0.78 });
+    const vineMat = new THREE.MeshStandardMaterial({ color: 0x3D5224, roughness: 0.72 });
+
+    [-1, 1].forEach(sideSign => {
+      const edgeX = sideSign * RIVER_HALF_WIDTH;
+
+      const bankFoam = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.45, 8.2),
+        new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.78 })
+      );
+      bankFoam.rotation.x = -Math.PI / 2;
+      bankFoam.position.set(edgeX, 0.03, 0);
+      chunk.add(bankFoam);
+
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(4.5, 4.2, 8.1), bankRockMat);
+      wall.position.set(edgeX + sideSign * 2.25, 1.85, 0);
+      wall.rotation.z = sideSign * -0.14;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      chunk.add(wall);
+
+      const mossTop = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.45, 8.1), mossMat);
+      mossTop.position.set(edgeX + sideSign * 2.4, 3.85, 0);
+      mossTop.receiveShadow = true;
+      chunk.add(mossTop);
+
+      if (Math.random() > 0.35) {
+        const vine = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 3.2, 8), vineMat);
+        vine.position.set(edgeX + sideSign * 0.55, 2.3, (Math.random() - 0.5) * 5);
+        chunk.add(vine);
+      }
+    });
+
+    if (Math.random() > 0.55) {
+      const canopyBranch = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 14, 10), vineMat);
+      canopyBranch.rotation.z = Math.PI / 2;
+      canopyBranch.position.set(0, 5.2, 0);
+      chunk.add(canopyBranch);
+    }
+
+    return chunk;
+  }
+
+  function createVideoObstacle(type) {
+    const g = new THREE.Group();
+    g.userData.type = type;
+
+    if (type === 'rock') {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x5C6152, roughness: 0.55 });
+      const rock = new THREE.Mesh(new THREE.SphereGeometry(0.92, 20, 14), mat);
+      rock.scale.set(1.2, 0.65, 1.0);
+      rock.position.y = 0.28;
+      rock.castShadow = true;
+      rock.receiveShadow = true;
+      g.add(rock);
+
+      const foam = new THREE.Mesh(
+        new THREE.RingGeometry(0.94, 1.22, 24),
+        new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      foam.rotation.x = -Math.PI / 2;
+      foam.position.y = 0.03;
+      g.add(foam);
+
+    } else if (type === 'croc') {
+      const crocMat = new THREE.MeshStandardMaterial({
+        map: r3d.crocScaleTex,
+        bumpMap: r3d.crocScaleTex,
+        bumpScale: 0.04,
+        color: 0x2F4B26,
+        roughness: 0.42
+      });
+      const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x1A2914, roughness: 0.48 });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xFFE64D });
+
+      const crocFoam = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 0.78, 22),
+        new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      crocFoam.rotation.x = -Math.PI / 2;
+      crocFoam.scale.set(0.85, 2.3, 1);
+      crocFoam.position.y = 0.03;
+      g.add(crocFoam);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 1.65, 14), crocMat);
+      torso.rotation.x = Math.PI / 2;
+      torso.scale.set(1.15, 1.0, 0.65);
+      torso.position.y = 0.16;
+      torso.castShadow = true;
+      g.add(torso);
+
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 0.18, 0.85);
+
+      const skull = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.28, 0.55), crocMat);
+      skull.position.set(0, 0.04, 0.2);
+      headPivot.add(skull);
+
+      const upperJaw = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 10), crocMat);
+      upperJaw.rotation.x = Math.PI / 2;
+      upperJaw.scale.set(1.05, 1.0, 0.45);
+      upperJaw.position.set(0, 0.03, 0.82);
+      headPivot.add(upperJaw);
+
+      const lowerJaw = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.88, 10), crocMat);
+      lowerJaw.rotation.x = Math.PI / 2;
+      lowerJaw.scale.set(1.0, 1.0, 0.35);
+      lowerJaw.position.set(0, -0.05, 0.78);
+      headPivot.userData.lowerJaw = lowerJaw;
+      headPivot.add(lowerJaw);
+
+      [-0.18, 0.18].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeMat);
+        eye.position.set(ex, 0.18, 0.28);
+        headPivot.add(eye);
+      });
+
+      g.userData.headPivot = headPivot;
+      g.add(headPivot);
+
+      for (let s = -0.6; s <= 0.6; s += 0.24) {
+        [-0.14, 0.14].forEach(sx => {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.18, 6), ridgeMat);
+          spike.position.set(sx, 0.34, s);
+          g.add(spike);
+        });
+      }
+
+      const legs = [];
+      [[-0.48, 0.45], [0.48, 0.45], [-0.48, -0.45], [0.48, -0.45]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.10, 0.22), crocMat);
+        leg.position.set(lx, 0.10, lz);
+        leg.rotation.z = lx < 0 ? 0.25 : -0.25;
+        g.add(leg);
+        legs.push(leg);
+      });
+      g.userData.legs = legs;
+
+      const tailSeg1 = new THREE.Group();
+      tailSeg1.position.set(0, 0.15, -0.82);
+      const t1Mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.75, 12), crocMat);
+      t1Mesh.rotation.x = Math.PI / 2;
+      t1Mesh.scale.set(1.0, 1.0, 0.65);
+      t1Mesh.position.z = -0.35;
+      tailSeg1.add(t1Mesh);
+
+      const tailSeg2 = new THREE.Group();
+      tailSeg2.position.set(0, 0, -0.72);
+      const t2Mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 0.75, 10), crocMat);
+      t2Mesh.rotation.x = Math.PI / 2;
+      t2Mesh.scale.set(0.85, 1.0, 0.75);
+      t2Mesh.position.z = -0.35;
+      tailSeg2.add(t2Mesh);
+
+      const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.7, 8), ridgeMat);
+      tailTip.rotation.x = -Math.PI / 2;
+      tailTip.position.z = -0.95;
+      tailSeg2.add(tailTip);
+
+      tailSeg1.add(tailSeg2);
+      g.userData.tailSeg1 = tailSeg1;
+      g.userData.tailSeg2 = tailSeg2;
+      g.add(tailSeg1);
+
+    } else {
+      const crabMat = new THREE.MeshStandardMaterial({ color: 0xD93829, roughness: 0.35 });
+      const darkClawMat = new THREE.MeshStandardMaterial({ color: 0xB02316, roughness: 0.32 });
+      const eyeStalkMat = new THREE.MeshBasicMaterial({ color: 0x1A1A1A });
+
+      const crabFoam = new THREE.Mesh(
+        new THREE.RingGeometry(0.88, 1.15, 22),
+        new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      crabFoam.rotation.x = -Math.PI / 2;
+      crabFoam.position.y = 0.03;
+      g.userData.crabFoam = crabFoam;
+      g.add(crabFoam);
+
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(0.82, 20, 14), crabMat);
+      shell.scale.set(1.32, 0.45, 0.95);
+      shell.position.y = 0.32;
+      shell.castShadow = true;
+      g.add(shell);
+
+      [-0.22, 0.22].forEach(ex => {
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 8), crabMat);
+        stalk.position.set(ex, 0.50, 0.58);
+        g.add(stalk);
+        const eyeBall = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeStalkMat);
+        eyeBall.position.set(ex, 0.59, 0.58);
+        g.add(eyeBall);
+      });
+
+      const clawLPivot = new THREE.Group();
+      clawLPivot.position.set(-0.78, 0.36, 0.52);
+      const clawLMain = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 10), darkClawMat);
+      clawLMain.scale.set(0.9, 0.7, 1.35);
+      clawLMain.position.set(-0.15, 0, 0.25);
+      clawLPivot.add(clawLMain);
+      g.userData.clawL = clawLPivot;
+      g.add(clawLPivot);
+
+      const clawRPivot = new THREE.Group();
+      clawRPivot.position.set(0.78, 0.36, 0.52);
+      const clawRMain = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 10), darkClawMat);
+      clawRMain.scale.set(0.9, 0.7, 1.35);
+      clawRMain.position.set(0.15, 0, 0.25);
+      clawRPivot.add(clawRMain);
+      g.userData.clawR = clawRPivot;
+      g.add(clawRPivot);
+
+      const crabLegs = [];
+      [-1, 1].forEach(side => {
+        for (let k = 0; k < 4; k++) {
+          const legPivot = new THREE.Group();
+          legPivot.position.set(side * 0.88, 0.26, 0.28 - k * 0.22);
+
+          const upperLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.48, 8), crabMat);
+          upperLeg.rotation.z = side * (Math.PI / 2 - 0.25);
+          upperLeg.position.set(side * 0.22, 0.04, 0);
+          legPivot.add(upperLeg);
+
+          const lowerLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.45, 8), darkClawMat);
+          lowerLeg.rotation.z = side * 0.75;
+          lowerLeg.position.set(side * 0.52, -0.12, 0);
+          legPivot.add(lowerLeg);
+
+          g.add(legPivot);
+          crabLegs.push({ pivot: legPivot, phase: k * 0.9 + (side > 0 ? 1.5 : 0) });
+        }
+      });
+      g.userData.crabLegs = crabLegs;
+      g.userData.latchedTimer = 0;
+    }
+    return g;
+  }
+
+  function createVideoJumpRamp() {
+    const g = new THREE.Group();
+    const rampMat = new THREE.MeshStandardMaterial({ color: 0x6C705E, roughness: 0.58 });
+    const ramp = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 2.3, 20), rampMat);
+    ramp.rotation.z = Math.PI / 2;
+    ramp.scale.set(0.45, 1.0, 1.15);
+    ramp.position.y = 0.14;
+    ramp.castShadow = true;
+    g.add(ramp);
+    return g;
+  }
+
+  function createWaterfallDrop() {
+    const g = new THREE.Group();
+    const foamTex = createWaterfallFoamTexture();
+    const fallMat = new THREE.MeshBasicMaterial({ map: foamTex });
+    const fallPlane = new THREE.Mesh(new THREE.PlaneGeometry(RIVER_HALF_WIDTH * 2.1, 6.5), fallMat);
+    fallPlane.rotation.x = -Math.PI / 2;
+    fallPlane.position.y = 0.05;
+    g.add(fallPlane);
+    return g;
+  }
+
+  function createVideoFishCoin() {
+    const g = new THREE.Group();
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xFFE047, emissive: 0xF59E0B, emissiveIntensity: 0.4,
+      roughness: 0.2, metalness: 0.85
+    });
+    const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.14, 20), goldMat);
+    coin.rotation.x = Math.PI / 2;
+    coin.position.y = 0.68;
+    coin.castShadow = true;
+    g.add(coin);
+    return g;
+  }
+
+  function spawnVideoPaddleSparks(xPos, zPos, count = 8) {
+    const sparkMat = new THREE.MeshPhysicalMaterial({
+      color: 0xF0FAFF, transparent: true, opacity: 0.9, roughness: 0.05, clearcoat: 1.0
+    });
+    for (let i = 0; i < count; i++) {
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), sparkMat);
+      drop.position.set(xPos + (Math.random() - 0.5) * 0.45, 0.28, zPos + (Math.random() - 0.5) * 0.45);
+      r3d.scene.add(drop);
+      r3d.sparks.push({
+        mesh: drop,
+        vx: (Math.random() - 0.5) * 0.11,
+        vy: 0.11 + Math.random() * 0.08,
+        vz: (Math.random() - 0.5) * 0.11,
+        life: 1.0
+      });
+    }
+  }
+
+  function startCrocChaseMoment() {
+    if (!r3d.scene) return;
+    if (r3d.chaserCroc) {
+      r3d.scene.remove(r3d.chaserCroc.mesh);
+      r3d.chaserCroc = null;
+    }
+    const chaser = createVideoObstacle('croc');
+    const startX = r3d.raftX + (Math.random() > 0.5 ? 2.4 : -2.4);
+    const startZ = -18;
+    chaser.position.set(startX, 0, startZ);
+    r3d.scene.add(chaser);
+
+    r3d.chaserCroc = {
+      mesh: chaser,
+      x: startX,
+      z: startZ,
+      attacked: false
+    };
+    r3d.chaseTimer = 240;
+    spawnFloatingGameBubble(myGender, '🐊 Buaya mengejar!', false);
+  }
+
+  function initRiver3DGame(coopMode) {
+    setupThreeScene();
+
+    r3d.obstacles.forEach(o => r3d.scene.remove(o.mesh));
+    r3d.coins.forEach(c => r3d.scene.remove(c.mesh));
+    r3d.ramps.forEach(r => r3d.scene.remove(r.mesh));
+    r3d.falls.forEach(f => r3d.scene.remove(f.mesh));
+    r3d.sparks.forEach(s => r3d.scene.remove(s.mesh));
+    if (r3d.chaserCroc) {
+      r3d.scene.remove(r3d.chaserCroc.mesh);
+      r3d.chaserCroc = null;
+    }
+    r3d.obstacles = [];
+    r3d.coins = [];
+    r3d.ramps = [];
+    r3d.falls = [];
+    r3d.sparks = [];
+
+    const maleColor = roomCache?.male_data?.color || '#FFB86C';
+    const femaleColor = roomCache?.female_data?.color || '#FFF3E6';
+    r3d.raftGroup.remove(r3d.malePlayerMesh);
+    r3d.raftGroup.remove(r3d.femalePlayerMesh);
+    r3d.malePlayerMesh = createVideoExplorerCharacter(maleColor);
+    r3d.malePlayerMesh.position.set(-0.56, 0.30, 0.05);
+    r3d.raftGroup.add(r3d.malePlayerMesh);
+
+    r3d.femalePlayerMesh = createVideoExplorerCharacter(femaleColor);
+    r3d.femalePlayerMesh.position.set(0.56, 0.30, 0.05);
+    r3d.raftGroup.add(r3d.femalePlayerMesh);
+
+    document.getElementById('tagMale3d').textContent = roomCache?.male_data?.name || roomCache?.male_data?.petName || 'Unreal Habitat';
+    document.getElementById('tagFemale3d').textContent = roomCache?.female_data?.name || roomCache?.female_data?.petName || 'Je';
+
+    r3d.running = true;
+    r3d.coopMode = coopMode;
+    r3d.worldZ = 0;
+    r3d.raftX = getRiverCenterX(0);
+    r3d.raftY = 0;
+    r3d.raftVy = 0;
+    r3d.raftVx = 0;
+    r3d.raftYaw = 0;
+    r3d.wasAirborne = false;
+    r3d.camShake = 0;
+    r3d.speed = 0.36;
+    r3d.distance = 0;
+    r3d.coinsEarned = 0;
+    r3d.lives = 3;
+    r3d.chaseTimer = 0;
+    r3d.chaseCooldown = 140;
+    r3d.spawnDist = 0;
+    r3d.biome = 'jungle';
+
+    document.getElementById('arenaGameOver').classList.add('hidden');
+    updateRiverHud();
+    animateRiver3D();
+  }
+
+  function triggerPaddle(side) {
+    if (!r3d.running) return;
+    if (r3d.coopMode) {
+      if (side === 'left' && myGender !== 'male') return;
+      if (side === 'right' && myGender !== 'female') return;
+    }
+    applyPaddlePhysics(side);
+    if (r3d.coopMode && realtimeChannel) {
+      realtimeChannel.send({
+        type: 'broadcast',
+        event: 'river_paddle',
+        payload: { fromGender: myGender, side: side }
+      });
+    }
+  }
+
+  function applyPaddlePhysics(side) {
+    if (!r3d.running) return;
+    if (side === 'left') {
+      r3d.raftVx += 0.13;
+      r3d.raftYaw = -0.22;
+      r3d.leftAnim = 1.0;
+      r3d.speed = Math.min(0.72, r3d.speed + 0.03);
+      spawnVideoPaddleSparks(r3d.raftX - 1.35, 0.3, 8);
+
+      const ind = document.getElementById('arrowLeftInd');
+      ind.classList.add('active-stroke');
+      setTimeout(() => ind.classList.remove('active-stroke'), 160);
+    } else {
+      r3d.raftVx -= 0.13;
+      r3d.raftYaw = 0.22;
+      r3d.rightAnim = 1.0;
+      r3d.speed = Math.min(0.72, r3d.speed + 0.03);
+      spawnVideoPaddleSparks(r3d.raftX + 1.35, 0.3, 8);
+
+      const ind = document.getElementById('arrowRightInd');
+      ind.classList.add('active-stroke');
+      setTimeout(() => ind.classList.remove('active-stroke'), 160);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('landscapeArena').classList.contains('hidden')) return;
+    if (document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') triggerPaddle('left');
+    if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') triggerPaddle('right');
+  });
+
+  function updateRiverHud() {
+    document.getElementById('riverDistanceText').textContent = Math.floor(r3d.distance) + ' m';
+    document.getElementById('riverScoreText').textContent = r3d.coinsEarned;
+    document.getElementById('riverLivesText').textContent = '❤️'.repeat(Math.max(0, r3d.lives)) || '💔';
+  }
+
+  function updateVideoBiome(dist) {
+    const badge = document.getElementById('arenaBiomeLabel');
+    let nextBiome = 'jungle';
+    if (dist >= 450) nextBiome = 'glow_cave';
+    else if (dist >= 200) nextBiome = 'rapids';
+
+    if (nextBiome !== r3d.biome) {
+      r3d.biome = nextBiome;
+      if (nextBiome === 'rapids') {
+        const sky = createSkyEnvironment(r3d.renderer, '#6D6552', '#A89B7C', '#D8CEB4');
+        r3d.scene.background = sky.bgTex;
+        r3d.scene.environment = sky.envMap;
+        r3d.scene.fog.color.setHex(0x6E6650);
+        r3d.waterMat.color.setHex(0x465242);
+        r3d.dirLight.color.setHex(0xFFF2CC);
+        r3d.dirLight.intensity = 1.65;
+        badge.textContent = '🪨 Jeram Berbatu';
+      } else if (nextBiome === 'glow_cave') {
+        const sky = createSkyEnvironment(r3d.renderer, '#0F1916', '#1C2E28', '#2E473E');
+        r3d.scene.background = sky.bgTex;
+        r3d.scene.environment = sky.envMap;
+        r3d.scene.fog.color.setHex(0x16241F);
+        r3d.waterMat.color.setHex(0x1B3630);
+        r3d.dirLight.color.setHex(0x9EF0B8);
+        r3d.dirLight.intensity = 1.15;
+        r3d.fireflies.material.size = 0.36;
+        badge.textContent = '✨ Gua Kunang-Kunang';
+      } else {
+        const sky = createSkyEnvironment(r3d.renderer, '#5C6F58', '#8FA17E', '#C4CEAE');
+        r3d.scene.background = sky.bgTex;
+        r3d.scene.environment = sky.envMap;
+        r3d.scene.fog.color.setHex(0x4E5C46);
+        r3d.waterMat.color.setHex(0x2D524A);
+        r3d.dirLight.color.setHex(0xFFF0C2);
+        r3d.dirLight.intensity = 1.4;
+        badge.textContent = '🌿 Hutan Jeram';
+      }
+    }
+  }
+
+  function animateRiver3D() {
+    if (!r3d.running) return;
+    requestAnimationFrame(animateRiver3D);
+
+    const now = Date.now() * 0.001;
+    r3d.speed = Math.max(0.36, r3d.speed * 0.985);
+    r3d.worldZ -= r3d.speed;
+    r3d.distance += r3d.speed * 1.6;
+    updateVideoBiome(r3d.distance);
+
+    r3d.waterNormalMap.offset.y -= r3d.speed * 0.08;
+    r3d.waterNormalMap.offset.x = Math.sin(now * 0.8) * 0.03;
+    r3d.causticTex.offset.y -= r3d.speed * 0.06;
+    r3d.bedTex.offset.y -= r3d.speed * 0.14;
+
+    const riverCenterNow = getRiverCenterX(r3d.worldZ);
+    r3d.raftX += r3d.raftVx;
+    r3d.raftVx *= 0.89;
+    r3d.raftYaw *= 0.89;
+
+    const maxPlayableOffset = RIVER_HALF_WIDTH - 1.55;
+    const minBank = riverCenterNow - maxPlayableOffset;
+    const maxBank = riverCenterNow + maxPlayableOffset;
+    if (r3d.raftX < minBank) { r3d.raftX = minBank; r3d.raftVx = 0.08; }
+    if (r3d.raftX > maxBank) { r3d.raftX = maxBank; r3d.raftVx = -0.08; }
+
+    if (r3d.raftY > 0 || r3d.raftVy > 0) {
+      r3d.wasAirborne = true;
+      r3d.raftY += r3d.raftVy;
+      r3d.raftVy -= 0.013;
+      if (r3d.raftY <= 0) {
+        r3d.raftY = 0;
+        r3d.raftVy = 0;
+        if (r3d.wasAirborne) {
+          r3d.wasAirborne = false;
+          playRaftWaterSplashSound();
+        }
+        r3d.camShake = 0.14;
+        spawnVideoPaddleSparks(r3d.raftX, 0, 14);
+      }
+    }
+
+    const bob = r3d.raftY > 0 ? r3d.raftY : Math.sin(now * 4.5) * 0.025;
+    r3d.raftGroup.position.set(r3d.raftX, bob, 0);
+    r3d.raftGroup.rotation.y = r3d.raftYaw;
+    r3d.raftGroup.rotation.z = -r3d.raftVx * 1.1;
+    r3d.raftGroup.rotation.x = r3d.raftVy * 1.1;
+
+    const foamPulse = 1 + Math.sin(now * 5) * 0.02;
+    r3d.raftFoamOutline.scale.set(foamPulse, foamPulse, 1);
+    r3d.raftFoamOutline.visible = (r3d.raftY < 0.12);
+
+    if (r3d.leftAnim > 0) {
+      r3d.leftAnim = Math.max(0, r3d.leftAnim - 0.085);
+      r3d.leftPaddlePivot.rotation.x = Math.sin(r3d.leftAnim * Math.PI) * 1.15;
+      r3d.leftPaddleFoam.material.opacity = r3d.leftAnim * 0.9;
+    } else {
+      r3d.leftPaddleFoam.material.opacity = 0;
+    }
+
+    if (r3d.rightAnim > 0) {
+      r3d.rightAnim = Math.max(0, r3d.rightAnim - 0.085);
+      r3d.rightPaddlePivot.rotation.x = Math.sin(r3d.rightAnim * Math.PI) * 1.15;
+      r3d.rightPaddleFoam.material.opacity = r3d.rightAnim * 0.9;
+    } else {
+      r3d.rightPaddleFoam.material.opacity = 0;
+    }
+
+    r3d.fireflies.position.x = riverCenterNow + Math.sin(now * 1.1) * 1.2;
+    r3d.fireflies.position.y = Math.sin(now * 2.2) * 0.2;
+
+    for (let i = r3d.sparks.length - 1; i >= 0; i--) {
+      const s = r3d.sparks[i];
+      s.mesh.position.x += s.vx;
+      s.mesh.position.y += s.vy;
+      s.mesh.position.z += s.vz;
+      s.vy -= 0.008;
+      s.life -= 0.05;
+      if (s.life <= 0) {
+        r3d.scene.remove(s.mesh);
+        r3d.sparks.splice(i, 1);
+      }
+    }
+
+    r3d.envChunks.forEach(chunk => {
+      chunk.position.z += r3d.speed;
+      if (chunk.position.z > 16) chunk.position.z -= 180;
+      const worldTrackZ = r3d.worldZ + chunk.position.z;
+      chunk.position.x = getRiverCenterX(worldTrackZ);
+    });
+
+    if (r3d.chaseTimer > 0) {
+      r3d.chaseTimer -= 1;
+      if (r3d.chaserCroc) {
+        const ch = r3d.chaserCroc;
+        const dx = r3d.raftX - ch.x;
+        ch.x += Math.max(-0.085, Math.min(0.085, dx * 0.045));
+        const targetZ = r3d.chaseTimer > 80 ? -1.4 : -22;
+        ch.z += (targetZ - ch.z) * 0.03;
+
+        const chCenter = getRiverCenterX(r3d.worldZ + ch.z);
+        ch.x = Math.max(chCenter - maxPlayableOffset + 0.6, Math.min(chCenter + maxPlayableOffset - 0.6, ch.x));
+
+        ch.mesh.position.set(ch.x, Math.sin(now * 10) * 0.03, ch.z);
+        ch.mesh.rotation.y = Math.atan2(dx, Math.max(0.5, -ch.z));
+
+        if (ch.mesh.userData.headPivot) {
+          ch.mesh.userData.headPivot.rotation.y = Math.sin(now * 12) * 0.2;
+          ch.mesh.userData.headPivot.userData.lowerJaw.rotation.x = Math.max(0, Math.sin(now * 8) * 0.25);
+        }
+        if (ch.mesh.userData.tailSeg1) {
+          ch.mesh.userData.tailSeg1.rotation.y = Math.sin(now * 14) * 0.42;
+          ch.mesh.userData.tailSeg2.rotation.y = Math.sin(now * 14 - 0.8) * 0.48;
+        }
+
+        if (!ch.attacked && r3d.raftY < 0.45 && Math.abs(ch.z) < 1.55 && Math.abs(ch.x - r3d.raftX) < 1.25) {
+          ch.attacked = true;
+          r3d.lives -= 1;
+          r3d.camShake = 0.26;
+          playHitOrCrocSound(true);
+          spawnVideoPaddleSparks(r3d.raftX, 0, 14);
+          updateRiverHud();
+          if (r3d.lives <= 0) {
+            endRiverGame();
+            return;
+          }
+        }
+      }
+      if (r3d.chaseTimer <= 0 && r3d.chaserCroc) {
+        r3d.scene.remove(r3d.chaserCroc.mesh);
+        r3d.chaserCroc = null;
+        r3d.chaseCooldown = 260 + Math.floor(Math.random() * 140);
+      }
+    } else {
+      r3d.chaseCooldown -= 1;
+      if (r3d.chaseCooldown <= 0 && r3d.distance > 35) {
+        startCrocChaseMoment();
+      }
+    }
+
+    r3d.spawnDist += r3d.speed;
+    if (r3d.spawnDist > 10.5) {
+      r3d.spawnDist = 0;
+      const spawnZ = -75;
+      const centerAtSpawn = getRiverCenterX(r3d.worldZ + spawnZ);
+      const spread = (RIVER_HALF_WIDTH - 2.0) * 2;
+      const laneX = centerAtSpawn + (Math.random() - 0.5) * spread;
+
+      const roll = Math.random();
+      if (roll < 0.14) {
+        const fallMesh = createWaterfallDrop();
+        fallMesh.position.set(centerAtSpawn, 0, spawnZ);
+        r3d.scene.add(fallMesh);
+        r3d.falls.push({ mesh: fallMesh, z: spawnZ, triggered: false });
+      } else if (roll < 0.34) {
+        const rampMesh = createVideoJumpRamp();
+        rampMesh.position.set(laneX, 0, spawnZ);
+        r3d.scene.add(rampMesh);
+        r3d.ramps.push({ mesh: rampMesh, x: laneX, z: spawnZ });
+      } else {
+        const types = ['rock', 'croc', 'crab'];
+        const chosen = types[Math.floor(Math.random() * types.length)];
+        const obMesh = createVideoObstacle(chosen);
+        obMesh.position.set(laneX, 0, spawnZ);
+        r3d.scene.add(obMesh);
+        r3d.obstacles.push({
+          mesh: obMesh,
+          x: laneX,
+          z: spawnZ,
+          swimDir: Math.random() > 0.5 ? 1 : -1
+        });
+      }
+
+      if (Math.random() > 0.25) {
+        const coinZ = spawnZ - 5.5;
+        const coinCenter = getRiverCenterX(r3d.worldZ + coinZ);
+        const coinX = coinCenter + (Math.random() - 0.5) * spread;
+        const cMesh = createVideoFishCoin();
+        cMesh.position.set(coinX, 0, coinZ);
+        r3d.scene.add(cMesh);
+        r3d.coins.push({ mesh: cMesh, x: coinX, z: coinZ });
+      }
+    }
+
+    for (let i = r3d.falls.length - 1; i >= 0; i--) {
+      const fl = r3d.falls[i];
+      fl.z += r3d.speed;
+      fl.mesh.position.z = fl.z;
+      fl.mesh.position.x = getRiverCenterX(r3d.worldZ + fl.z);
+      if (!fl.triggered && Math.abs(fl.z) < 1.5) {
+        fl.triggered = true;
+        r3d.raftVy = 0.26;
+        playRaftJumpSound();
+        r3d.camShake = 0.12;
+        r3d.coinsEarned += 5;
+        updateRiverHud();
+      } else if (fl.z > 14) {
+        r3d.scene.remove(fl.mesh);
+        r3d.falls.splice(i, 1);
+      }
+    }
+
+    for (let i = r3d.ramps.length - 1; i >= 0; i--) {
+      const rp = r3d.ramps[i];
+      rp.z += r3d.speed;
+      const trackCenter = getRiverCenterX(r3d.worldZ + rp.z);
+      rp.x += (trackCenter - rp.x) * 0.04;
+      rp.mesh.position.set(rp.x, 0, rp.z);
+      if (Math.abs(rp.z) < 1.5 && Math.abs(rp.x - r3d.raftX) < 1.45 && r3d.raftY <= 0.1) {
+        r3d.raftVy = 0.24;
+        playRaftJumpSound();
+        r3d.coinsEarned += 3;
+        updateRiverHud();
+      } else if (rp.z > 14) {
+        r3d.scene.remove(rp.mesh);
+        r3d.ramps.splice(i, 1);
+      }
+    }
+
+    for (let i = r3d.coins.length - 1; i >= 0; i--) {
+      const c = r3d.coins[i];
+      c.z += r3d.speed;
+      const trackCenter = getRiverCenterX(r3d.worldZ + c.z);
+      c.x += (trackCenter - c.x) * 0.04;
+      c.mesh.position.set(c.x, 0, c.z);
+      c.mesh.rotation.y += 0.08;
+
+      if (Math.abs(c.z) < 1.6 && Math.abs(c.x - r3d.raftX) < 1.45) {
+        r3d.coinsEarned += 2;
+        r3d.scene.remove(c.mesh);
+        r3d.coins.splice(i, 1);
+        updateRiverHud();
+      } else if (c.z > 14) {
+        r3d.scene.remove(c.mesh);
+        r3d.coins.splice(i, 1);
+      }
+    }
+
+    for (let i = r3d.obstacles.length - 1; i >= 0; i--) {
+      const ob = r3d.obstacles[i];
+
+      if (ob.mesh.userData.type === 'crab' && ob.mesh.userData.latchedTimer > 0) {
+        ob.mesh.userData.latchedTimer -= 0.016;
+        ob.x = r3d.raftX;
+        ob.z = 1.25;
+        ob.mesh.position.set(ob.x, 0.28 + Math.sin(now * 16) * 0.04, ob.z);
+        ob.mesh.rotation.y = Math.PI;
+        if (ob.mesh.userData.crabFoam) ob.mesh.userData.crabFoam.visible = false;
+
+        if (ob.mesh.userData.clawL) {
+          ob.mesh.userData.clawL.rotation.y = Math.sin(now * 18) * 0.35;
+          ob.mesh.userData.clawR.rotation.y = -Math.sin(now * 18) * 0.35;
+        }
+        if (ob.mesh.userData.crabLegs) {
+          ob.mesh.userData.crabLegs.forEach(lg => {
+            lg.pivot.rotation.z = Math.sin(now * 20 + lg.phase) * 0.25;
+          });
+        }
+
+        if (ob.mesh.userData.latchedTimer <= 0) {
+          r3d.scene.remove(ob.mesh);
+          r3d.obstacles.splice(i, 1);
+        }
+        continue;
+      }
+
+      ob.z += r3d.speed;
+      ob.mesh.position.z = ob.z;
+
+      if (ob.mesh.userData.type === 'croc') {
+        const centerZ = getRiverCenterX(r3d.worldZ + ob.z);
+        ob.x += (centerZ - ob.x) * 0.03 + ob.swimDir * 0.045;
+        if (Math.abs(ob.x - centerZ) > RIVER_HALF_WIDTH - 1.8) ob.swimDir *= -1;
+        ob.mesh.position.x = ob.x;
+        ob.mesh.position.y = Math.sin(now * 8 + ob.z) * 0.03;
+        ob.mesh.rotation.y = (ob.swimDir > 0 ? Math.PI / 2 : -Math.PI / 2) + Math.sin(now * 10) * 0.12;
+
+        if (ob.mesh.userData.headPivot) {
+          ob.mesh.userData.headPivot.rotation.y = Math.sin(now * 10) * 0.18;
+          ob.mesh.userData.headPivot.userData.lowerJaw.rotation.x = Math.max(0, Math.sin(now * 6) * 0.22);
+        }
+        if (ob.mesh.userData.tailSeg1) {
+          ob.mesh.userData.tailSeg1.rotation.y = Math.sin(now * 11) * 0.38;
+          ob.mesh.userData.tailSeg2.rotation.y = Math.sin(now * 11 - 0.8) * 0.45;
+        }
+        if (ob.mesh.userData.legs) {
+          ob.mesh.userData.legs.forEach((lg, idx) => {
+            lg.rotation.y = Math.sin(now * 12 + idx) * 0.4;
+          });
+        }
+
+      } else if (ob.mesh.userData.type === 'crab') {
+        const centerZ = getRiverCenterX(r3d.worldZ + ob.z);
+        ob.x += (centerZ - ob.x) * 0.035;
+        ob.mesh.position.x = ob.x;
+        if (ob.mesh.userData.clawL) {
+          ob.mesh.userData.clawL.position.y = 0.36 + Math.sin(now * 12) * 0.07;
+          ob.mesh.userData.clawR.position.y = 0.36 + Math.cos(now * 12) * 0.07;
+        }
+        if (ob.mesh.userData.crabLegs) {
+          ob.mesh.userData.crabLegs.forEach(lg => {
+            lg.pivot.rotation.z = Math.sin(now * 14 + lg.phase) * 0.18;
+          });
+        }
+      } else if (ob.mesh.userData.type === 'rock') {
+        const centerZ = getRiverCenterX(r3d.worldZ + ob.z);
+        ob.x += (centerZ - ob.x) * 0.035;
+        ob.mesh.position.x = ob.x;
+      }
+
+      if (r3d.raftY < 0.45 && Math.abs(ob.z) < 1.3 && Math.abs(ob.x - r3d.raftX) < 1.2) {
+        if (ob.mesh.userData.type === 'crab') {
+          ob.mesh.userData.latchedTimer = 2.5;
+          r3d.camShake = 0.16;
+          playHitOrCrocSound(false);
+          spawnVideoPaddleSparks(r3d.raftX, 1.2, 10);
+        } else {
+          const isCroc = ob.mesh.userData.type === 'croc';
+          r3d.lives -= 1;
+          r3d.camShake = 0.24;
+          playHitOrCrocSound(isCroc);
+          r3d.scene.remove(ob.mesh);
+          r3d.obstacles.splice(i, 1);
+          spawnVideoPaddleSparks(r3d.raftX, 0, 14);
+          updateRiverHud();
+          if (r3d.lives <= 0) {
+            endRiverGame();
+            return;
+          }
+        }
+      } else if (ob.z > 14) {
+        r3d.scene.remove(ob.mesh);
+        r3d.obstacles.splice(i, 1);
+      }
+    }
+
+    const shakeX = r3d.camShake > 0 ? (Math.random() - 0.5) * r3d.camShake : 0;
+    const shakeY = r3d.camShake > 0 ? (Math.random() - 0.5) * r3d.camShake : 0;
+    r3d.camShake = Math.max(0, r3d.camShake - 0.025);
+
+    const lookAheadCenter = getRiverCenterX(r3d.worldZ - 11);
+    r3d.camera.position.x += (r3d.raftX * 0.85 - r3d.camera.position.x) * 0.1 + shakeX;
+    r3d.camera.position.y = 2.85 + shakeY;
+    r3d.camera.lookAt((r3d.raftX * 0.72 + lookAheadCenter * 0.28), 0.75, -11);
+
+    const relX = r3d.raftX - r3d.camera.position.x;
+    const screenPercent = 50 + relX * 10.5;
+    const tagY = 62 - r3d.raftY * 15;
+    document.getElementById('tagMale3d').style.left = (screenPercent - 6.8) + '%';
+    document.getElementById('tagMale3d').style.top = tagY + '%';
+    document.getElementById('tagFemale3d').style.left = (screenPercent + 6.8) + '%';
+    document.getElementById('tagFemale3d').style.top = tagY + '%';
+
+    r3d.renderer.render(r3d.scene, r3d.camera);
+    if (Math.floor(r3d.distance) % 2 === 0) updateRiverHud();
+  }
+
+  async function endRiverGame() {
+    r3d.running = false;
+    stopGameAmbienceAndSoftSong();
+    const dist = Math.floor(r3d.distance);
+    const coins = r3d.coinsEarned;
+
+    document.getElementById('arenaOverTitle').textContent = 'Rakit Kandas! 🌊';
+    document.getElementById('arenaOverDesc').textContent =
+      `Kalian menyusuri sungai sejauh ${dist} meter dan mengumpulkan +${coins} 🪙 koin untuk kucing kalian!`;
+    document.getElementById('arenaGameOver').classList.remove('hidden');
+
+    if (coins > 0 && roomCache && currentRoomCode) {
+      await updateKamarSafe(currentRoomCode, {
+        coins: Number(roomCache.coins || 0) + coins
+      });
+      showToast('Hadiah Mabar! 🐟', `+${coins} 🪙 koin masuk ke saldo jajan kucing!`, '🛶');
+    }
+  }
+
+  function spawnFloatingGameBubble(senderGender, text, isEmote = false) {
+    const layer = document.getElementById('floatingChatLayer');
+    const el = document.createElement('div');
+    el.className = `game-chat-bubble from-${senderGender}` + (isEmote ? ' is-emote' : '');
+    el.textContent = text;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  function sendGameEmote(emoji) {
+    spawnFloatingGameBubble(myGender, emoji, true);
+    if (realtimeChannel) {
+      realtimeChannel.send({
+        type: 'broadcast',
+        event: 'game_chat',
+        payload: { fromGender: myGender, senderName: myName, text: emoji, isEmote: true }
+      });
+    }
+  }
+
+  function sendGameMiniChat() {
+    const inp = document.getElementById('gameMiniChatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    spawnFloatingGameBubble(myGender, txt, false);
+    if (realtimeChannel) {
+      realtimeChannel.send({
+        type: 'broadcast',
+        event: 'game_chat',
+        payload: { fromGender: myGender, senderName: myName, text: txt, isEmote: false }
+      });
+    }
+  }
+
+  async function startVoiceRecord(e) {
+    if (e) e.preventDefault();
+    if (isRecordingVoice) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        if (blob.size < 400) return;
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (realtimeChannel) {
+            realtimeChannel.send({
+              type: 'broadcast',
+              event: 'game_voice',
+              payload: { fromGender: myGender, senderName: myName, audioBase64: reader.result }
+            });
+          }
+          spawnFloatingGameBubble(myGender, '🎙️ Voice terkirim!', false);
+        };
+        reader.readAsDataURL(blob);
+      };
+      mediaRecorder.start();
+      isRecordingVoice = true;
+      const btn = document.getElementById('btnVoiceHold');
+      btn.classList.add('recording');
+      btn.textContent = '🔴 Lepas';
+
+      setTimeout(() => { if (isRecordingVoice) stopVoiceRecord(); }, 8000);
+    } catch (err) {
+      alert('⚠️ Izinkan akses mikrofon browser dulu supaya bisa voice chat sama ayang!');
+    }
+  }
+
+  function stopVoiceRecord(e) {
+    if (e) e.preventDefault();
+    if (!isRecordingVoice || !mediaRecorder) return;
+    isRecordingVoice = false;
+    const btn = document.getElementById('btnVoiceHold');
+    btn.classList.remove('recording');
+    btn.textContent = '🎙️ Tahan';
+    if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  }
+
+  function playIncomingVoice(senderName, audioBase64) {
+    const banner = document.getElementById('voicePlayingBanner');
+    document.getElementById('voicePlayingText').textContent = `${senderName} ngomong...`;
+    banner.classList.remove('hidden');
+
+    const audio = new Audio(audioBase64);
+    audio.onended = () => banner.classList.add('hidden');
+    audio.onerror = () => banner.classList.add('hidden');
+    audio.play().catch(() => banner.classList.add('hidden'));
+  }
+
+  async function sendCatMessage() {
+    const input = document.getElementById('catMessageInput');
+    const msg = input.value.trim();
+    if (!msg || isCourierBusy || !roomCache || !currentRoomCode) return;
+
+    isCourierBusy = true;
+    input.value = '';
+    playCatMeowSound();
+
+    const myData = roomCache[myGender === 'male' ? 'male_data' : 'female_data'];
+    const partnerData = roomCache[myGender === 'male' ? 'female_data' : 'male_data'];
+
+    const mySvg = document.getElementById('myPetSvg');
+    const myBox = document.getElementById('myPetBox');
+    mySvg.innerHTML = buildCatSvgHtml(myGender, myData.color, myData.darkColor, roomCache.total_xp, true);
+    document.getElementById('speechBubble').textContent = `Meong~ Otw bawa amplop pesan ke ${partnerData.petName || 'pasangan'}! ✉️🐾`;
+    document.getElementById('myPetShadow').style.opacity = '0';
+
+    myBox.classList.add('is-walking', 'cat-walk-out');
+
+    const nextEvent = {
+      id: Date.now(),
+      type: 'cat_message',
+      fromGender: myGender,
+      senderName: myName,
+      senderPetName: myData.petName || 'Kucing',
+      message: msg
+    };
+
+    roomCache = normalizeKamarRow({ ...roomCache, latest_event: nextEvent });
+    broadcastRoomSync({
+      type: 'cat_message',
+      fromGender: myGender,
+      senderName: myName,
+      event: nextEvent
+    });
+
+    await updateKamarSafe(currentRoomCode, {
+      latest_event: nextEvent
+    });
+
+    setTimeout(() => {
+      myBox.classList.remove('cat-walk-out');
+      mySvg.innerHTML = buildCatSvgHtml(myGender, myData.color, myData.darkColor, roomCache.total_xp, false);
+      myBox.classList.add('cat-walk-back');
+      document.getElementById('speechBubble').textContent = `Meow~ Amplop pesan sudah sampai ke ${partnerData.name || 'pasanganmu'}! ✉️✨`;
+
+      setTimeout(() => {
+        myBox.classList.remove('is-walking', 'cat-walk-back');
+        document.getElementById('myPetShadow').style.opacity = '1';
+        isCourierBusy = false;
+      }, 2500);
+    }, 2850);
+  }
+
+  function handleIncomingPartnerEvent(ev, room) {
+    if (!ev) return;
+
+    if (ev.type === 'cat_message') {
+      const partnerGender = ev.fromGender;
+      const partnerData = room[partnerGender === 'male' ? 'male_data' : 'female_data'] || {};
+
+      playCatMeowSound();
+      showToast(`Meong~ Amplop dari ${ev.senderName}! ✉️`, `"${ev.message}"`, partnerGender === 'male' ? '🐱🎀' : '🐱🌸');
+
+      const visitorBox = document.getElementById('visitorCatBox');
+      const visitorSvg = document.getElementById('visitorPetSvg');
+      const visitorBubble = document.getElementById('visitorBubble');
+
+      visitorSvg.innerHTML = buildCatSvgHtml(partnerGender, partnerData.color, partnerData.darkColor, room.total_xp, true);
+      visitorBubble.textContent = `✉️ ${ev.senderName}: "${ev.message}"`;
+      visitorBox.classList.remove('hidden');
+      visitorBox.classList.add('visitor-enter-anim');
+
+      document.getElementById('speechBubble').textContent = `Meow! ${ev.senderPetName || 'Kucing pasangan'} sampai bawa amplop: "${ev.message}" ✉️💕`;
+      document.getElementById('myPetBox').classList.add('happy-jump');
+      spawnParticle('✉️');
+      spawnParticle('💖');
+
+      setTimeout(() => visitorSvg.classList.remove('is-walking'), 1450);
+      setTimeout(() => {
+        visitorSvg.innerHTML = buildCatSvgHtml(partnerGender, partnerData.color, partnerData.darkColor, room.total_xp, false);
+        visitorSvg.classList.add('is-walking');
+      }, 4000);
+
+      setTimeout(() => {
+        visitorBox.classList.add('hidden');
+        visitorBox.classList.remove('visitor-enter-anim');
+        document.getElementById('myPetBox').classList.remove('happy-jump');
+      }, 5450);
+    } else if (ev.type === 'hug') {
+      playCatMeowSound();
+      showToast(`Peluk Virtual dari ${ev.senderName}! 🤗`, ev.text, '💌');
+      document.getElementById('speechBubble').textContent = `Meong~ ${ev.text}`;
+      document.getElementById('myPetBox').classList.add('happy-jump');
+      spawnParticle('🤗');
+      setTimeout(() => document.getElementById('myPetBox').classList.remove('happy-jump'), 600);
+    } else if (ev.type === 'mood') {
+      playCatMeowSound();
+      showToast(`Update Mood ${ev.senderName} 🐾`, ev.text, '🐱');
+      document.getElementById('speechBubble').textContent = `Meong~ ${ev.text}`;
+    } else if (ev.type === 'saving') {
+      playCatMeowSound();
+      showToast(`Tabungan Masuk! 💰`, ev.text, '🎉');
+      document.getElementById('speechBubble').textContent = ev.text;
+    } else if (ev.type === 'join') {
+      playCatMeowSound();
+      showToast(`Pasangan Online! 🎉`, ev.text, '💑');
+    }
+  }
+
+  function renderUI(room) {
+    const partnerGender = myGender === 'male' ? 'female' : 'male';
+    const myData = room[myGender === 'male' ? 'male_data' : 'female_data'];
+    const partnerData = room[partnerGender === 'male' ? 'male_data' : 'female_data'];
+
+    const isPartnerOnline = onlineGenders.has(partnerGender);
+    const onlineCount = onlineGenders.size;
+
+    const syncDot = document.getElementById('syncDot');
+    const syncText = document.getElementById('syncStatusText');
+    const onlineBadge = document.getElementById('onlineBadge');
+
+    if (partnerData.joined && isPartnerOnline) {
+      syncDot.style.background = 'var(--sage)';
+      syncText.textContent = `Terhubung dengan ${partnerData.name} (Real-Sync)`;
+      syncText.style.color = 'var(--sage)';
+      onlineBadge.textContent = '🟢 2/2 User Aktif';
+      onlineBadge.style.background = '#E8F6ED';
+      onlineBadge.style.color = 'var(--sage)';
+    } else if (partnerData.joined && !isPartnerOnline) {
+      syncDot.style.background = '#3B82F6';
+      syncText.textContent = `Terhubung dengan ${partnerData.name} (Sedang Offline)`;
+      syncText.style.color = '#2563EB';
+      onlineBadge.textContent = '🟡 1/2 User Online';
+      onlineBadge.style.background = '#DBEAFE';
+      onlineBadge.style.color = '#1D4ED8';
+    } else {
+      syncDot.style.background = '#F59E0B';
+      syncText.textContent = 'Menunggu Pasangan Masuk Kode Ruang...';
+      syncText.style.color = '#D97706';
+      onlineBadge.textContent = `⏳ ${onlineCount}/2 User Aktif`;
+      onlineBadge.style.background = '#FEF3C7';
+      onlineBadge.style.color = '#D97706';
+    }
+
+    if (partnerData.joined) {
+      document.getElementById('partnerIcon').textContent = partnerGender === 'male' ? '🐱🎀' : '🐱🌸';
+      document.getElementById('partnerNameLabel').textContent = `${partnerData.name} (${isPartnerOnline ? 'Online' : 'Offline'})`;
+      document.getElementById('partnerMoodLabel').textContent = `Mood: ${partnerData.mood}`;
+    } else {
+      document.getElementById('partnerIcon').textContent = '❓';
+      document.getElementById('partnerNameLabel').textContent = 'Pasangan belum masuk';
+      document.getElementById('partnerMoodLabel').textContent = `Bagikan kode ${currentRoomCode} ke pasanganmu!`;
+    }
+
+    document.getElementById('appNameDisplay').textContent = room.app_name;
+    document.getElementById('meetupTitleDisplay').textContent = room.meetup_title;
+    document.getElementById('meetupRouteDisplay').textContent = '✈️ ' + room.meetup_route;
+    document.getElementById('roomNameDisplay').textContent = room.room_name;
+    document.getElementById('myPetNameDisplay').textContent = myData.petName;
+    document.getElementById('partnerPetNameDisplay').textContent = partnerData.petName;
+    document.getElementById('goalTitleDisplay').textContent = room.goal_title;
+
+    document.getElementById('coinCount').textContent = room.coins;
+    document.getElementById('streakCount').textContent = room.streak;
+    document.getElementById('levelBadge').textContent = 'Lv. ' + room.level;
+    document.getElementById('xpText').textContent = `${room.current_level_xp} / ${room.xp_needed_for_next}`;
+    document.getElementById('xpFillBar').style.width = Math.min(100, Math.round((room.current_level_xp / room.xp_needed_for_next) * 100)) + '%';
+
+    const target = new Date(room.meetup_date).getTime();
+    const diff = target - Date.now();
+    document.getElementById('meetupCountdownDisplay').textContent = (isNaN(target) || diff <= 0)
+      ? 'Hari Tiba! 🎉'
+      : `${Math.floor(diff / 86400000)} Hari ${Math.floor((diff % 86400000) / 3600000)} Jam`;
+
+    const queue = room.pending_claims || [];
+    const claimBtn = document.getElementById('btnClaimSavingXp');
+    const claimText = document.getElementById('claimStatusText');
+    if (queue.length > 0) {
+      claimBtn.disabled = false;
+      claimBtn.classList.add('pulse-glow');
+      claimBtn.textContent = `🎁 Klaim +${queue[0].xp} XP & +${queue[0].coins} 🪙 (${queue.length}x)`;
+      claimText.textContent = '✅ Hadiah nabung siap diklaim!';
+      claimText.style.color = 'var(--sage)';
+    } else {
+      claimBtn.disabled = true;
+      claimBtn.classList.remove('pulse-glow');
+      claimBtn.textContent = '🔒 Klaim XP Nabung';
+      claimText.textContent = '🔒 Tombol Klaim XP Terkunci';
+      claimText.style.color = 'var(--text-dark)';
+    }
+
+    document.getElementById('savedNominalText').textContent = `Rp ${Number(room.saved_amount).toLocaleString('id-ID')} / Rp ${Number(room.target_amount).toLocaleString('id-ID')}`;
+    document.getElementById('goalBarFill').style.width = Math.min(100, Math.round((room.saved_amount / room.target_amount) * 100)) + '%';
+
+    const hist = room.history || [];
+    document.getElementById('txHistoryList').innerHTML = hist.slice().reverse().map(h => `
+      <div class="history-item">
+        <span>${h.label}${h.proofUrl ? ` <a href="${h.proofUrl}" target="_blank" style="color:var(--blue); font-size:0.75rem; margin-left:6px;">[Bukti]</a>` : ''}</span>
+        <span style="color:var(--sage);">+Rp ${Number(h.amount).toLocaleString('id-ID')}</span>
+      </div>
+    `).join('');
+
+    updateQrisDisplay(room.qris_url || currentQrisLink);
+    renderMonthlyRecap(hist);
+    refreshConfirmButtonState();
+
+    if (!isCourierBusy) {
+      document.getElementById('myPetSvg').innerHTML = buildCatSvgHtml(myGender, myData.color, myData.darkColor, room.total_xp, false);
+    }
+
+    document.getElementById('growthStageLabel').textContent =
+      room.total_xp >= 1500 ? '👑 Tahap 3: Kucing Dewasa' :
+      (room.total_xp >= 500 ? '🌱 Tahap 2: Kucing Remaja' : '🍼 Tahap 1: Bayi Kucing');
+
+    document.getElementById('editAppName').value = room.app_name;
+    document.getElementById('editMyPetName').value = myData.petName;
+    document.getElementById('editMeetupTitle').value = room.meetup_title;
+    document.getElementById('editMeetupDate').value = room.meetup_date;
+    document.getElementById('editMeetupRoute').value = room.meetup_route;
+    document.getElementById('editRoomName').value = room.room_name;
+    document.getElementById('editGoalTitle').value = room.goal_title;
+    document.getElementById('editTargetAmount').value = room.target_amount;
+  }
+
+  async function updateMyMood(mood) {
+    if (!roomCache || !currentRoomCode) return;
+    const field = myGender === 'male' ? 'male_data' : 'female_data';
+    const nextSideData = { ...roomCache[field], mood, joined: true, name: myName || roomCache[field]?.name || '' };
+    const nextEvent = {
+      id: Date.now(),
+      type: 'mood',
+      fromGender: myGender,
+      senderName: myName,
+      text: `${myName} mengubah mood menjadi: ${mood}`
+    };
+
+    roomCache = normalizeKamarRow({ ...roomCache, [field]: nextSideData, latest_event: nextEvent });
+    renderUI(roomCache);
+
+    broadcastRoomSync({
+      type: 'mood',
+      fromGender: myGender,
+      senderName: myName,
+      sideKey: field,
+      sideData: nextSideData,
+      event: nextEvent
+    });
+
+    await updateKamarSafe(currentRoomCode, {
+      [field]: nextSideData,
+      latest_event: nextEvent
+    });
+  }
+
+  async function sendQuickHug() {
+    if (!roomCache || !currentRoomCode) return;
+    playCatMeowSound();
+    document.getElementById('myPetBox').classList.add('happy-jump');
+    spawnParticle('💌');
+    setTimeout(() => document.getElementById('myPetBox').classList.remove('happy-jump'), 500);
+
+    const nextEvent = {
+      id: Date.now(),
+      type: 'hug',
+      fromGender: myGender,
+      senderName: myName,
+      text: `${myName} ngirimin peluk virtual hangat buat kamu! 🤗`
+    };
+
+    roomCache = normalizeKamarRow({ ...roomCache, latest_event: nextEvent });
+    broadcastRoomSync({
+      type: 'hug',
+      fromGender: myGender,
+      senderName: myName,
+      event: nextEvent
+    });
+
+    await updateKamarSafe(currentRoomCode, {
+      latest_event: nextEvent
+    });
+  }
+
+  function petMyCat() {
+    if (isCourierBusy) return;
+    playCatPurrSound();
+    document.getElementById('myPetBox').classList.add('happy-jump');
+    document.getElementById('speechBubble').textContent = `Purrr~ Seneng banget dielus ${myName}! 💕`;
+    spawnParticle('💕');
+    setTimeout(() => document.getElementById('myPetBox').classList.remove('happy-jump'), 500);
+  }
+
+  async function changeMyCatColor(color, darkColor) {
+    if (!roomCache || !currentRoomCode) return;
+    const field = myGender === 'male' ? 'male_data' : 'female_data';
+    const nextSideData = { ...roomCache[field], color, darkColor };
+    roomCache = normalizeKamarRow({ ...roomCache, [field]: nextSideData });
+    renderUI(roomCache);
+    broadcastRoomSync({
+      type: 'color',
+      fromGender: myGender,
+      senderName: myName,
+      sideKey: field,
+      sideData: nextSideData
+    });
+    await updateKamarSafe(currentRoomCode, { [field]: nextSideData });
+  }
+
+  function selectNominal(amount, btn) {
+    selectedNominal = amount;
+    document.getElementById('customNominalInput').value = '';
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    refreshConfirmButtonState();
+  }
+
+  function onCustomNominalInput(val) {
+    const num = parseInt(val, 10);
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+    if (num && num >= 10000) {
+      selectedNominal = num;
+      refreshConfirmButtonState();
+    }
+  }
+
+  async function processQrisTransaction() {
+    if (!currentProofFile && !currentProofDataUrl) {
+      alert('⚠️ Silakan upload bukti transfer terlebih dahulu sebelum konfirmasi setor!');
+      return;
+    }
+    if (selectedNominal < 10000) {
+      alert('Minimal Rp 10.000!');
+      return;
+    }
+
+    const uploadedUrl = await uploadProofToSupabaseIfAvailable(currentProofFile, currentRoomCode);
+    const proofRef = uploadedUrl || currentProofDataUrl;
+
+    const newSaved = Number(roomCache.saved_amount || 0) + selectedNominal;
+    const newClaims = [
+      ...(roomCache.pending_claims || []),
+      { xp: Math.floor(selectedNominal / 1000), coins: Math.floor(selectedNominal / 2000) }
+    ];
+    const newHist = [
+      ...(roomCache.history || []),
+      {
+        label: `💳 ${myName} (QRIS + Bukti TF)`,
+        amount: selectedNominal,
+        created_at: new Date().toISOString(),
+        proofUrl: proofRef
+      }
+    ];
+
+    const nextEvent = {
+      id: Date.now(),
+      type: 'saving',
+      fromGender: myGender,
+      senderName: myName,
+      text: `${myName} setor tabungan +Rp ${selectedNominal.toLocaleString('id-ID')} (bukti TF terlampir)! 🎉`
+    };
+
+    roomCache = normalizeKamarRow({
+      ...roomCache,
+      saved_amount: newSaved,
+      pending_claims: newClaims,
+      history: newHist,
+      latest_event: nextEvent
+    });
+    renderUI(roomCache);
+    broadcastRoomSync({
+      type: 'saving',
+      fromGender: myGender,
+      senderName: myName,
+      event: nextEvent
+    });
+
+    await updateKamarSafe(currentRoomCode, {
+      saved_amount: newSaved,
+      pending_claims: newClaims,
+      history: newHist,
+      latest_event: nextEvent
+    });
+
+    currentProofFile = null;
+    currentProofDataUrl = '';
+    const fileInput = document.getElementById('proofUploadInput');
+    if (fileInput) fileInput.value = '';
+    const prevImg = document.getElementById('proofImagePreview');
+    if (prevImg) {
+      prevImg.src = '';
+      prevImg.classList.add('hidden');
+    }
+    refreshConfirmButtonState();
+    switchTab('room');
+  }
+
+  async function claimSavingReward() {
+    const queue = [...(roomCache.pending_claims || [])];
+    if (queue.length === 0) return;
+    const reward = queue.shift();
+
+    let curXp = roomCache.current_level_xp + reward.xp;
+    let totXp = roomCache.total_xp + reward.xp;
+    let coins = roomCache.coins + reward.coins;
+    let level = roomCache.level;
+    let needed = roomCache.xp_needed_for_next;
+
+    while (curXp >= needed) { curXp -= needed; level += 1; needed += 50; }
+
+    await updateKamarSafe(currentRoomCode, {
+      pending_claims: queue,
+      current_level_xp: curXp,
+      total_xp: totXp,
+      coins: coins,
+      level: level,
+      xp_needed_for_next: needed
+    });
+
+    spawnParticle('⭐');
+    spawnParticle('🪙');
+  }
+
+  async function feedMyCat() {
+    if (roomCache.coins < 10) {
+      document.getElementById('speechBubble').textContent = 'Koin kurang nih (butuh 10 🪙)!';
+      return;
+    }
+    await updateKamarSafe(currentRoomCode, { coins: roomCache.coins - 10 });
+    document.getElementById('speechBubble').textContent = `Nyam nyam~ Makasih ${myName}! 🐟`;
+    spawnParticle('🐟');
+  }
+
+  async function saveSettings() {
+    const field = myGender === 'male' ? 'male_data' : 'female_data';
+    const nextQris = document.getElementById('editQrisLink')
+      ? document.getElementById('editQrisLink').value.trim()
+      : currentQrisLink;
+
+    await updateKamarSafe(currentRoomCode, {
+      app_name: document.getElementById('editAppName').value,
+      [field]: { ...roomCache[field], petName: document.getElementById('editMyPetName').value },
+      meetup_title: document.getElementById('editMeetupTitle').value,
+      meetup_date: document.getElementById('editMeetupDate').value,
+      meetup_route: document.getElementById('editMeetupRoute').value,
+      room_name: document.getElementById('editRoomName').value,
+      goal_title: document.getElementById('editGoalTitle').value,
+      target_amount: parseInt(document.getElementById('editTargetAmount').value, 10) || 3000000,
+      qris_url: nextQris
+    });
+
+    currentQrisLink = nextQris;
+    updateQrisDisplay(nextQris);
+    alert('✅ Pengaturan berhasil disimpan!');
+  }
+
+  function switchTab(tab) {
+    ['room', 'game', 'saving', 'settings'].forEach(t => {
+      document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t);
+      document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn').classList.toggle('active', tab === t);
+    });
+  }
+
+  async function leaveRoom() {
+    stopAppBacksound();
+    stopGameAmbienceAndSoftSong();
+    endLivePhoneCall(false);
+    if (realtimeChannel) await sb.removeChannel(realtimeChannel);
+    location.reload();
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OurNest — Super Admin Console</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-cream: #FFF7F0;
+      --card-bg: #FFFFFF;
+      --card-border: #F2DEC9;
+      --primary: #FF8566;
+      --primary-shadow: #D95D3E;
+      --pink: #FF6B95;
+      --sage: #52B788;
+      --text-dark: #3A2B24;
+      --text-muted: #8C776C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .hidden { display: none !important; }
+    .login-box {
+      width: 100%; max-width: 400px; margin: auto;
+      background: var(--card-bg); border: 2px solid var(--card-border);
+      border-radius: 26px; padding: 30px;
+      display: flex; flex-direction: column; gap: 14px; text-align: center;
+      box-shadow: 0 12px 30px rgba(139, 94, 60, 0.08);
+    }
+    .admin-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--card-bg); border: 2px solid var(--card-border);
+      border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .form-input {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 2px solid var(--card-border); font-family: inherit;
+      font-weight: 700; outline: none; transition: 0.2s;
+    }
+    .form-input:focus { border-color: var(--primary); }
+    .btn-3d {
+      background: linear-gradient(180deg, #FF997E 0%, #FF7B59 100%);
+      border: none; color: #FFF; padding: 12px 18px; border-radius: 14px;
+      font-family: 'Fredoka', sans-serif; font-size: 0.95rem; cursor: pointer;
+      box-shadow: 0 4px 0 var(--primary-shadow); transition: 0.12s;
+    }
+    .btn-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-shadow); }
+    .btn-soft {
+      background: #FFF6EE; border: 1.5px solid var(--card-border);
+      padding: 8px 14px; border-radius: 12px; font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem; cursor: pointer; color: var(--text-dark);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } }
+    .stat-box { background: #FFF9F4; border: 1.5px solid var(--card-border); border-radius: 16px; padding: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .tenant-row {
+      background: #FFF9F4; border: 1.5px solid var(--card-border); border-radius: 16px;
+      padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="adminLoginBox" class="login-box">
+    <div style="font-size: 2.5rem;">👑</div>
+    <h1 style="font-family: 'Fredoka', sans-serif; font-size: 1.5rem;">Super Admin Console</h1>
+    <p style="font-size: 0.84rem; color: var(--text-muted);">Login khusus pemilik aplikasi (Supabase Auth).</p>
+    <input type="email" id="adminEmail" class="form-input" placeholder="Email Admin" />
+    <input type="password" id="adminPassword" class="form-input" placeholder="Password Admin" onkeyup="if(event.key==='Enter') loginAdmin()" />
+    <button class="btn-3d" id="btnLoginAdmin" onclick="loginAdmin()">🔐 Masuk Dashboard Admin</button>
+  </div>
+
+  <div id="adminDashboard" class="admin-container hidden">
+    <div class="card" style="flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+      <div>
+        <h2 style="font-family: 'Fredoka', sans-serif;">👑 OurNest — Super Admin</h2>
+        <p style="font-size: 0.82rem; color: var(--text-muted);" id="adminLoggedEmail">Owner</p>
+      </div>
+      <button class="btn-soft" onclick="logoutAdmin()">🚪 Keluar</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Total Ruang</span><h3 style="font-family:'Fredoka',sans-serif; font-size:1.5rem;" id="statTotalRooms">0</h3></div>
+      <div class="stat-box"><span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Lisensi Aktif</span><h3 style="font-family:'Fredoka',sans-serif; font-size:1.5rem; color:var(--sage);" id="statActiveRooms">0</h3></div>
+      <div class="stat-box"><span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Total Tabungan User</span><h3 style="font-family:'Fredoka',sans-serif; font-size:1.5rem; color:#E86F56;" id="statTotalMoney">Rp 0</h3></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-family: 'Fredoka', sans-serif;">➕ Buat Kode Ruang Baru untuk Pembeli</h3>
+      <div class="form-grid">
+        <input type="text" id="newCode" class="form-input" placeholder="Kode Ruang (Misal: NEST-01)" />
+        <input type="text" id="newCoupleName" class="form-input" placeholder="Nama Pasangan (Misal: Raka & Nadya)" />
+        <input type="number" id="newTarget" class="form-input" value="3000000" placeholder="Target Awal (Rp)" />
+        <button class="btn-3d" onclick="createRoom()">✨ Generate & Aktifkan Ruang</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-family: 'Fredoka', sans-serif;">📋 Daftar Pelanggan / Ruang Pasangan</h3>
+      <div id="roomsListContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+  </div>
+
+<script>
+  // URL SUPABASE KAMU SUDAH TERPASANG OTOMATIS
+  const SUPABASE_URL = 'https://hbctqscijjfzgxmfhnet.supabase.co';
+  // TEMPEL ANON PUBLIC KEY KAMU DI DALAM TANDA KUTIP DI BAWAH INI:
+  const SUPABASE_ANON_KEY = 'sb_publishable_ppLQHce-zBDa6d9XJ7yb0g_TneLvzqq';
+
+  const isConfigValid = !SUPABASE_ANON_KEY.includes('TEMPEL_ANON_KEY');
+  const sb = isConfigValid ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY.trim()) : null;
+
+  if (sb) {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        document.getElementById('adminLoggedEmail').textContent = `Login sebagai: ${session.user.email}`;
+        loadRooms();
+        sb.channel('admin-rooms').on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, loadRooms).subscribe();
+      } else {
+        document.getElementById('adminLoginBox').classList.remove('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
+      }
+    });
+  }
+
+  async function loginAdmin() {
+    if (!isConfigValid) {
+      alert('⚠️ Tempel dulu SUPABASE_ANON_KEY kamu di dalam kode admin.html!');
+      return;
+    }
+    const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    if (!email || !password) {
+      alert('Isi email dan password dulu!');
+      return;
+    }
+
+    const btn = document.getElementById('btnLoginAdmin');
+    btn.textContent = '⏳ Memeriksa...';
+    btn.disabled = true;
+
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    btn.textContent = '🔐 Masuk Dashboard Admin';
+    btn.disabled = false;
+
+    if (error) {
+      alert('❌ Login gagal: ' + error.message);
+    }
+  }
+
+  async function logoutAdmin() {
+    await sb.auth.signOut();
+  }
+
+  async function loadRooms() {
+    const { data: rooms } = await sb.from('rooms').select('*').order('created_at', { ascending: false });
+    if (!rooms) return;
+
+    let activeCount = 0, totalMoney = 0;
+    const html = rooms.map(r => {
+      if (r.active) activeCount++;
+      totalMoney += Number(r.saved_amount || 0);
+      const maleStr = r.male_data?.joined ? `♂️ ${r.male_data.name} (${r.male_data.petName})` : '♂️ Belum masuk';
+      const femaleStr = r.female_data?.joined ? `♀️ ${r.female_data.name} (${r.female_data.petName})` : '♀️ Belum masuk';
+
+      return `
+        <div class="tenant-row">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-family:'Fredoka',sans-serif; font-size:1.05rem;">${r.app_name}</strong>
+              <span style="background:#FFF2E6; color:#D95D3E; padding:2px 9px; border-radius:8px; font-size:0.75rem; font-weight:800;">${r.code}</span>
+              <span style="padding:3px 10px; border-radius:99px; font-size:0.74rem; font-weight:800; background:${r.active ? '#E8F6ED' : '#FFE5EC'}; color:${r.active ? '#52B788' : '#FF6B95'};">
+                ${r.active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">${maleStr} • ${femaleStr}</div>
+            <div style="font-size:0.8rem; margin-top:2px;">Tabungan: <strong>Rp ${Number(r.saved_amount).toLocaleString('id-ID')}</strong> / Rp ${Number(r.target_amount).toLocaleString('id-ID')}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-soft" onclick="toggleActive('${r.code}', ${!r.active})">${r.active ? '⏸️ Bekukan' : '▶️ Aktifkan'}</button>
+            <button class="btn-soft" style="color:#FF6B95;" onclick="deleteRoom('${r.code}')">🗑️ Hapus</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('statTotalRooms').textContent = rooms.length;
+    document.getElementById('statActiveRooms').textContent = activeCount;
+    document.getElementById('statTotalMoney').textContent = 'Rp ' + totalMoney.toLocaleString('id-ID');
+    document.getElementById('roomsListContainer').innerHTML = html || '<p style="color:var(--text-muted); font-size:0.85rem;">Belum ada ruang pasangan.</p>';
+  }
+
+  async function createRoom() {
+    const code = document.getElementById('newCode').value.trim().toUpperCase();
+    const app_name = document.getElementById('newCoupleName').value.trim();
+    const target_amount = parseInt(document.getElementById('newTarget').value, 10) || 3000000;
+    if (!code || !app_name) { alert('Isi Kode Ruang dan Nama Pasangan dulu!'); return; }
+
+    const { error } = await sb.from('rooms').insert([{ code, app_name, target_amount }]);
+    if (error) { alert('Gagal membuat ruang: ' + error.message); return; }
+
+    document.getElementById('newCode').value = '';
+    document.getElementById('newCoupleName').value = '';
+    alert(`✅ Ruang ${code} berhasil dibuat!`);
+  }
+
+  async function toggleActive(code, state) {
+    await sb.from('rooms').update({ active: state }).eq('code', code);
+  }
+
+  async function deleteRoom(code) {
+    if (confirm(`Hapus permanen ruang ${code}?`)) {
+      await sb.from('rooms').delete().eq('code', code);
+    }
+  }
+</script>
+</body>
+</html>
